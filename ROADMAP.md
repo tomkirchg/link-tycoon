@@ -18,7 +18,7 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
   - Ajouter les 8 paliers de carrière avec transformation visuelle du décor Canvas (chambre étudiante → open space → penthouse → trône mondial).
   - Implémenter la boutique (matériel, IA, offres de monétisation) et le recrutement d'employés animés dans le bureau (stagiaire, ghostwriter, bot farm, directeur synergie).
 
-- [ ] **Étape 5 : Tendances, Événements Aléatoires & Sauvegarde (~1h)**
+- [x] **Étape 5 : Tendances, Événements Aléatoires & Sauvegarde (~1h)**
   - Ajouter les tendances hebdomadaires de l'algorithme, les événements/dilemmes satiriques (bad buzz, podcast, partenariat douteux) et la gestion d'énergie/café.
   - Intégrer la sauvegarde/chargement `localStorage` et calibrer la courbe de progression pour ~1 heure de jeu.
 

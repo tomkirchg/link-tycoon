@@ -1,22 +1,26 @@
-import { createInitialState, advanceWeek, drinkCoffee, syncRank } from './state.js';
+import { advanceWeek, drinkCoffee, syncRank } from './state.js';
 import { resizeCanvas, renderScene } from './canvas.js';
 import {
   createParticleSystem, spawnBurst, spawnFloatText, spawnSteam, triggerShake, updateParticles,
 } from './particles.js';
 import { playClick, playType, playCash, playLevelUp, toggleMute } from './audio.js';
-import { initHud, updateHud, showToast } from './hud.js';
-import { initComposer, openComposer, closeComposer, closeReader, isModalOpen } from './composerUi.js';
+import { initHud, updateHud, prependFeedPost, showToast } from './hud.js';
+import { initComposer, openComposer, openPostReader, closeComposer, closeReader, isModalOpen } from './composerUi.js';
 import { initNotebook, openNotebook, closeNotebook, isNotebookOpen } from './notebookUi.js';
 import { initShopUi, openShop, closeShop, isShopOpen } from './shopUi.js';
+import { initEventsUi, updateWeeklyTrend, maybeTriggerEvent, isEventOpen } from './eventsUi.js';
+import { loadGame, saveGame, clearSave } from './storage.js';
 import { publishPost, tickViralWave } from './postController.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const state = createInitialState();
+const state = loadGame();
 const particles = createParticleSystem();
 let view = resizeCanvas(canvas);
 let elapsed = 0;
 let lastTime = performance.now();
+
+if (!state.activeTrend) updateWeeklyTrend(state);
 
 function handleLevelUp(newRank) {
   if (!newRank) return;
@@ -27,12 +31,9 @@ function handleLevelUp(newRank) {
 }
 
 function handleOpenWrite() {
-  if (state.energy < 20) {
-    showToast('Plus assez d’énergie ! Prends un café ou passe la semaine.', 'warn');
-    return;
-  }
+  if (state.energy < 20) return showToast('Plus assez d’énergie ! Prends un café ou passe la semaine.', 'warn');
   playClick();
-  openComposer(state.rankIndex);
+  openComposer(state.rankIndex, state.activeTrend);
 }
 
 function handleCoffee() {
@@ -41,15 +42,30 @@ function handleCoffee() {
   playCash();
   spawnFloatText(particles, view.w * 0.5 + 95, view.h * 0.6, '+35% ⚡', '#16a34a');
   showToast(res.cost > 0 ? `Espresso bu (-${res.cost} €)` : 'Café soluble gratuit !', 'good');
+  saveGame(state);
   updateHud(state);
 }
 
 function handleNextWeek() {
   playClick();
   const leveled = advanceWeek(state);
+  if (updateWeeklyTrend(state)) showToast(`Nouvelle tendance : ${state.activeTrend.label}`, 'info');
   spawnFloatText(particles, view.w * 0.5, view.h * 0.35, `Semaine ${state.week} !`, '#0f172a');
   handleLevelUp(leveled);
+  maybeTriggerEvent(state, (summary) => {
+    showToast(summary, 'good');
+    handleLevelUp(syncRank(state));
+    saveGame(state);
+    updateHud(state);
+  });
+  saveGame(state);
   updateHud(state);
+}
+
+function handleReset() {
+  if (!window.confirm('Recommencer une nouvelle carrière depuis Étudiant Paumé ?')) return;
+  clearSave();
+  window.location.reload();
 }
 
 function handleCanvasClick(e) {
@@ -63,6 +79,7 @@ function handleCanvasClick(e) {
   spawnBurst(particles, x, y, ['💡', '👍'], 4);
   spawnFloatText(particles, x, y - 10, `+${gain} abonné${gain > 1 ? 's' : ''}`, '#2563eb');
   handleLevelUp(syncRank(state));
+  saveGame(state);
   updateHud(state);
 }
 
@@ -83,12 +100,17 @@ function loop(now) {
 }
 
 initComposer((cfg) => {
-  if (publishPost(cfg, state, particles, view, handleLevelUp)) updateHud(state);
+  if (publishPost(cfg, state, particles, view, handleLevelUp)) {
+    saveGame(state);
+    updateHud(state);
+  }
 });
 initNotebook();
+initEventsUi();
 initShopUi((name, tab) => {
   spawnBurst(particles, view.w * 0.5, view.h * 0.5, tab === 'team' ? ['👥', '✨'] : ['💻', '💶'], 12);
   showToast(tab === 'team' ? `Recruté : ${name} !` : `Acheté : ${name} !`, 'good');
+  saveGame(state);
   updateHud(state);
 });
 initHud({
@@ -97,10 +119,16 @@ initHud({
   onNotebook: () => openNotebook(state),
   onCoffee: handleCoffee,
   onNextWeek: handleNextWeek,
+  onReset: handleReset,
   onToggleMute: () => { toggleMute(); updateHud(state); },
 });
+
+// Restore saved feed posts in chronological order
+[...(state.feed || [])].reverse().forEach((post) => prependFeedPost(post, openPostReader));
+
 canvas.addEventListener('click', handleCanvasClick);
 window.addEventListener('keydown', (e) => {
+  if (isEventOpen()) return;
   if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); closeShop(); return; }
   if (isModalOpen() || isNotebookOpen() || isShopOpen()) return;
   if (e.code === 'Space') { e.preventDefault(); handleOpenWrite(); }

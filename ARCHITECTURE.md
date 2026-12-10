@@ -25,3 +25,6 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/shop.js` : Gère les achats, recrutements et le recalcul idempotent de tous les bonus du joueur. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`.
 - `src/shopUi.js` : Gère la modale Boutique & Équipe à deux onglets. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
 - `src/officeDecor.js` : Dessine les 8 décors évolutifs de bureau (chambre CROUS → trône orbital) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.
+- `src/data/events.js` : Fournit la rotation des tendances hebdomadaires et les dilemmes satiriques aléatoires. Exports : `pickWeeklyTrend`, `RANDOM_EVENTS`.
+- `src/eventsUi.js` : Gère le changement de tendance et la modale interactive d'événements aléatoires. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
+- `src/storage.js` : Gère la sauvegarde automatique, le chargement et la réinitialisation via `localStorage`. Exports : `saveGame`, `loadGame`, `clearSave`.

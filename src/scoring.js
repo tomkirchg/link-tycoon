@@ -44,10 +44,14 @@ export function evaluatePost(config, state) {
   const acc = sliderAccuracy(config.sliders, syn.ideal);
   const hookMatch = HOOK_STYLE_BONUS[config.hookId] === config.styleId;
   const trendMatch = state.activeTrend && state.activeTrend.topicId === config.topicId;
+  const comboKey = `${config.topicId}__${config.styleId}`;
+  const isRepeat = state.lastComboKey === comboKey;
+  state.lastComboKey = comboKey;
   const equipQuality = state.qualityBonus || 0;
   const noise = (Math.random() - 0.5) * 8;
 
-  const rawScore = base + acc * 24 + (hookMatch ? 8 : 0) + (trendMatch ? 9 : 0) + equipQuality + noise;
+  const rawScore =
+    base + acc * 24 + (hookMatch ? 8 : 0) + (trendMatch ? 9 : 0) + equipQuality - (isRepeat ? 18 : 0) + noise;
   const score = Math.max(8, Math.min(100, Math.round(rawScore)));
   const viral = getViralTier(score);
 
@@ -63,7 +67,7 @@ export function evaluatePost(config, state) {
   return {
     score,
     comboCode,
-    comboLabel,
+    comboLabel: isRepeat ? `${comboLabel} (Déjà vu 🔄)` : comboLabel,
     hookMatch,
     trendMatch,
     viralLabel: viral.label,

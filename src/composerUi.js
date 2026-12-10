@@ -86,14 +86,20 @@ export function initComposer(onPublish) {
   });
 }
 
-export function openComposer(rankIndex) {
+export function openComposer(rankIndex, activeTrend = null) {
   const topicSel = document.getElementById('sel-topic');
   const prev = topicSel.value;
   topicSel.innerHTML = TOPICS.map((t) => {
     const locked = t.minRank > rankIndex;
-    return `<option value="${t.id}" ${locked ? 'disabled' : ''}>${t.icon} ${t.label}${locked ? ` (Rang ${t.minRank + 1})` : ''}</option>`;
+    const isTrend = activeTrend && activeTrend.topicId === t.id;
+    return `<option value="${t.id}" ${locked ? 'disabled' : ''}>${t.icon} ${t.label}${isTrend ? ' 📈' : ''}${locked ? ` (Rang ${t.minRank + 1})` : ''}</option>`;
   }).join('');
   if (prev && !topicSel.querySelector(`option[value="${prev}"]`)?.disabled) topicSel.value = prev;
+
+  const hintEl = document.getElementById('composer-trend-hint');
+  if (hintEl && activeTrend) {
+    hintEl.textContent = `📈 Tendance CorpoNet : ${activeTrend.label} (+45% portée, +9 score)`;
+  }
 
   const rndBtn = document.getElementById('btn-random-post');
   rndBtn.onclick = () => randomizeConfig(rankIndex);

@@ -38,6 +38,7 @@
     </div>
 
     <div class="hud-controls">
+      <button id="btn-reset" class="icon-btn" title="Nouvelle partie">🔄</button>
       <button id="btn-mute" class="icon-btn" title="Son (M)">🔊</button>
     </div>
   </header>
@@ -54,6 +55,7 @@
         <div class="progress-track">
           <div id="bar-rank"></div>
         </div>
+        <div id="trend-banner" class="trend-banner">📈 Tendance : Chargement…</div>
         <div id="feed-container" class="feed-list">
           <article class="post-card intro-card">
             <div class="post-meta">
@@ -84,6 +86,7 @@
         <h2>✍️ Studio de Post CorpoNet</h2>
         <button id="btn-close-composer" class="icon-btn" title="Fermer">✕</button>
       </div>
+      <div id="composer-trend-hint" class="trend-banner"></div>
       <div class="form-grid">
         <label>Sujet du post<select id="sel-topic"></select></label>
         <label>Accroche (Hook)<select id="sel-hook"></select></label>
@@ -147,6 +150,16 @@
       </div>
       <div id="shop-balance" class="muted" style="font-weight:700"></div>
       <div id="shop-list" class="shop-list"></div>
+    </div>
+  </div>
+
+  <div id="event-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="event-title">⚡ Événement CorpoNet</h2>
+      </div>
+      <p id="event-text" class="event-text"></p>
+      <div id="event-choices" class="event-choices"></div>
     </div>
   </div>
 

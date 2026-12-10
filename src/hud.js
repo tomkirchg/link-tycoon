@@ -19,6 +19,7 @@ export function initHud(handlers) {
   els.nextRank = document.getElementById('next-rank-info');
   els.rankBar = document.getElementById('bar-rank');
   els.muteBtn = document.getElementById('btn-mute');
+  els.trend = document.getElementById('trend-banner');
   els.feed = document.getElementById('feed-container');
   els.toasts = document.getElementById('toast-container');
 
@@ -27,6 +28,7 @@ export function initHud(handlers) {
   document.getElementById('btn-notebook').addEventListener('click', handlers.onNotebook);
   document.getElementById('btn-coffee').addEventListener('click', handlers.onCoffee);
   document.getElementById('btn-week').addEventListener('click', handlers.onNextWeek);
+  document.getElementById('btn-reset').addEventListener('click', handlers.onReset);
   els.muteBtn.addEventListener('click', handlers.onToggleMute);
 }
 
@@ -42,6 +44,9 @@ export function updateHud(state) {
   els.energyBar.style.width = `${pctEnergy}%`;
   els.week.textContent = `S${state.week}`;
   els.muteBtn.textContent = isMuted() ? '🔇' : '🔊';
+  if (state.activeTrend && els.trend) {
+    els.trend.textContent = `📈 Tendance (${state.activeTrend.weeksLeft} sem.) : ${state.activeTrend.label}`;
+  }
 
   if (next) {
     const span = Math.max(1, next.minFollowers - rank.minFollowers);
