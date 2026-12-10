@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Synergy Tycoon — CorpoNet</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' font-size='15' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>CN</text></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header id="hud-top">
+    <div class="brand">
+      <span class="brand-badge">CN</span>
+      <div class="brand-text">
+        <strong>Synergy Tycoon</strong>
+        <small id="rank-label">Étudiant Paumé</small>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill" title="Abonnés CorpoNet">
+        <span class="stat-icon">👥</span>
+        <span id="stat-followers">0</span>
+      </div>
+      <div class="stat-pill" title="Trésorerie">
+        <span class="stat-icon">💶</span>
+        <span id="stat-money">50 €</span>
+      </div>
+      <div class="stat-pill energy-pill" title="Énergie mentale">
+        <span class="stat-icon">⚡</span>
+        <div class="mini-bar"><div id="bar-energy"></div></div>
+        <span id="stat-energy">100%</span>
+      </div>
+      <div class="stat-pill" title="Semaine en cours">
+        <span class="stat-icon">📅</span>
+        <span id="stat-week">S1</span>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <button id="btn-mute" class="icon-btn" title="Son (M)">🔊</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="gameCanvas" aria-label="Bureau Synergy Tycoon"></canvas>
+
+    <aside id="side-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="pill-live">● FIL CORPONET</span>
+          <span id="next-rank-info" class="muted">Prochain : Stagiaire</span>
+        </div>
+        <div class="progress-track">
+          <div id="bar-rank"></div>
+        </div>
+        <div id="feed-container" class="feed-list">
+          <article class="post-card intro-card">
+            <div class="post-meta">
+              <div class="avatar-dot">CN</div>
+              <div>
+                <strong>Bienvenue sur CorpoNet</strong>
+                <div class="muted">Algorithme Officiel · À l'instant</div>
+              </div>
+            </div>
+            <p>Tu commences dans ta chambre étudiante avec 0 abonné et un vieux PC. Clique sur ton bureau pour brainstormer ou lance ton premier post viral !</p>
+          </article>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="action-dock">
+    <button id="btn-write" class="btn-primary">✍️ Rédiger un Post <small>(Espace)</small></button>
+    <button id="btn-coffee" class="btn-secondary">☕ Café <small>(C)</small></button>
+    <button id="btn-week" class="btn-secondary">⏩ Semaine +1</button>
+  </footer>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
