@@ -18,9 +18,11 @@ export function loadGame() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw);
+    const draft = parsed.activeDraft && typeof parsed.activeDraft.stageIndex === 'number' ? parsed.activeDraft : null;
     const merged = {
       ...base,
       ...parsed,
+      activeDraft: draft,
       viralWave: null,
       typingTimer: 0,
       recentCombos: Array.isArray(parsed.recentCombos) ? parsed.recentCombos : [],

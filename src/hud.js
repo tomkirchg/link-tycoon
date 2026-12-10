@@ -1,5 +1,6 @@
 import { getCurrentRank, getNextRank } from './state.js';
 import { isMuted } from './audio.js';
+import { getDraftProgress } from './postDraft.js';
 
 const els = {};
 
@@ -54,9 +55,11 @@ export function updateHud(state) {
 
   if (els.writeBtn) {
     const d = state.activeDraft;
-    els.writeBtn.disabled = Boolean(d);
+    els.writeBtn.disabled = Boolean(d && !d.waitingForStage);
     els.writeBtn.innerHTML = d
-      ? `⏳ Rédaction… ${Math.round((d.elapsed / d.duration) * 100)}%`
+      ? d.waitingForStage
+        ? `🎛️ Ajuster Étape ${d.stageIndex + 1}/3`
+        : `⏳ Étape ${d.stageIndex + 1}/3 · ${Math.round(getDraftProgress(d) * 100)}%`
       : '✍️ Rédiger un Post <small>(Espace)</small>';
   }
 

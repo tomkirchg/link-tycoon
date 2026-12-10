@@ -1,49 +1,21 @@
-import { TOPICS, HOOKS, STYLES, SLIDERS, SLIDER_BUDGET } from './data/postOptions.js';
+import { TOPICS, HOOKS, STYLES } from './data/postOptions.js';
 import { playClick } from './audio.js';
 
 let modalEl = null;
 let readerEl = null;
 let onPublishCb = null;
 let stateRef = null;
-let currentSliders = { emotion: 50, buzzwords: 50, cringe: 50, emojis: 50 };
-
-function getBudgetUsed() {
-  return Object.values(currentSliders).reduce((a, b) => a + b, 0);
-}
-
-function updateBudgetDisplay() {
-  const el = document.getElementById('slider-budget');
-  if (el) el.textContent = `Points répartis : ${getBudgetUsed()} / ${SLIDER_BUDGET}`;
-  SLIDERS.forEach((sl) => {
-    const inp = document.getElementById(`sl-${sl.id}`);
-    const val = document.getElementById(`val-${sl.id}`);
-    if (inp) inp.value = currentSliders[sl.id];
-    if (val) val.textContent = `${currentSliders[sl.id]}%`;
-  });
-}
-
-function adjustSlider(id, newVal) {
-  const clamped = Math.max(0, Math.min(100, Number(newVal)));
-  currentSliders[id] = Math.min(clamped, Math.min(100, SLIDER_BUDGET - (getBudgetUsed() - currentSliders[id])));
-  updateBudgetDisplay();
-}
 
 function updateComboInsight() {
   const hintEl = document.getElementById('composer-combo-hint');
-  const applyBtn = document.getElementById('btn-apply-recipe');
   if (!hintEl || !stateRef) return;
   const key = `${document.getElementById('sel-topic').value}__${document.getElementById('sel-style').value}`;
   const rec = (stateRef.discoveredCombos || {})[key];
   const recent = (stateRef.recentCombos || []).includes(key);
   if (rec) {
     hintEl.textContent = `📓 Connu : ${rec.comboLabel} (Record ${rec.bestScore}/100)${recent ? ' · ⚠️ Fatigue Algo' : ''}`;
-    if (applyBtn) {
-      applyBtn.classList.remove('hidden');
-      applyBtn.onclick = () => { playClick(); currentSliders = { ...rec.bestSliders }; updateBudgetDisplay(); };
-    }
   } else {
-    hintEl.textContent = '🧪 Combinaison inédite — ajuste le dosage pour révéler sa synergie !';
-    if (applyBtn) applyBtn.classList.add('hidden');
+    hintEl.textContent = '🧪 Combinaison inédite — tu ajusteras le dosage en 3 étapes !';
   }
 }
 
@@ -58,8 +30,6 @@ function pickUndiscoveredCombo(state) {
   const pick = pool[Math.floor(Math.random() * pool.length)] || all[0];
   document.getElementById('sel-topic').value = pick.t;
   document.getElementById('sel-style').value = pick.s;
-  currentSliders = { emotion: 50, buzzwords: 50, cringe: 50, emojis: 50 };
-  updateBudgetDisplay();
   updateComboInsight();
 }
 
@@ -71,10 +41,6 @@ export function initComposer(onPublish) {
   document.getElementById('sel-style').innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.icon} ${s.label}</option>`).join('');
   document.getElementById('sel-topic').addEventListener('change', updateComboInsight);
   document.getElementById('sel-style').addEventListener('change', updateComboInsight);
-  document.getElementById('sliders-box').innerHTML = SLIDERS.map(
-    (s) => `<label class="slider-row"><span>${s.icon} ${s.label}</span><input type="range" id="sl-${s.id}" min="0" max="100" value="${currentSliders[s.id]}" /><strong id="val-${s.id}">${currentSliders[s.id]}%</strong></label>`
-  ).join('');
-  SLIDERS.forEach((s) => document.getElementById(`sl-${s.id}`).addEventListener('input', (e) => adjustSlider(s.id, e.target.value)));
   document.getElementById('btn-close-composer').addEventListener('click', closeComposer);
   document.getElementById('btn-close-reader').addEventListener('click', closeReader);
   document.getElementById('btn-publish-post').addEventListener('click', () => {
@@ -82,7 +48,6 @@ export function initComposer(onPublish) {
       topicId: document.getElementById('sel-topic').value,
       hookId: document.getElementById('sel-hook').value,
       styleId: document.getElementById('sel-style').value,
-      sliders: { ...currentSliders },
     };
     closeComposer();
     if (onPublishCb) onPublishCb(cfg);
@@ -104,7 +69,6 @@ export function openComposer(state) {
     hintEl.textContent = `📈 Tendance CorpoNet : ${state.activeTrend.label} (+45% portée, +8 score)`;
   }
   document.getElementById('btn-random-post').onclick = () => pickUndiscoveredCombo(state);
-  updateBudgetDisplay();
   updateComboInsight();
   modalEl.classList.remove('hidden');
 }

@@ -84,27 +84,39 @@
   <div id="composer-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>✍️ Studio de Post CorpoNet</h2>
+        <h2>✍️ Nouveau Post CorpoNet</h2>
         <button id="btn-close-composer" class="icon-btn" title="Fermer">✕</button>
       </div>
       <div id="composer-trend-hint" class="trend-banner"></div>
       <div class="combo-hint-row">
         <span id="composer-combo-hint" class="muted"></span>
-        <button id="btn-apply-recipe" class="btn-mini hidden" type="button">🎯 Meilleur dosage</button>
       </div>
       <div class="form-grid">
         <label>Sujet du post<select id="sel-topic"></select></label>
         <label>Accroche (Hook)<select id="sel-hook"></select></label>
         <label>Style éditorial<select id="sel-style"></select></label>
       </div>
-      <div class="sliders-header">
-        <strong>Dosage éditorial</strong>
-        <span id="slider-budget" class="muted">Points répartis : 200 / 200</span>
-      </div>
-      <div id="sliders-box" class="sliders-box"></div>
       <div class="modal-actions">
         <button id="btn-random-post" class="btn-secondary">🧪 Combo inédit</button>
         <button id="btn-publish-post" class="btn-primary">✍️ Lancer la rédaction (-20 ⚡)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stage-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card stage-card">
+      <div class="modal-head">
+        <div>
+          <span id="stage-badge" class="stage-badge">Étape 1/3</span>
+          <h2 id="stage-title">📝 Fond & Storytelling</h2>
+        </div>
+        <button id="btn-stage-recipe" class="btn-mini hidden" type="button">🎯 Meilleur dosage</button>
+      </div>
+      <p id="stage-subtitle" class="muted"></p>
+      <div id="stage-live-stats" class="stage-live-stats"></div>
+      <div id="stage-sliders-box" class="sliders-box"></div>
+      <div class="modal-actions">
+        <button id="btn-stage-confirm" class="btn-primary">▶️ Continuer</button>
       </div>
     </div>
   </div>

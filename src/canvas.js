@@ -1,7 +1,7 @@
 import { getCurrentRank } from './state.js';
 import { drawParticles } from './particles.js';
 import { drawOfficeEnvironment, drawTeamMembers } from './officeDecor.js';
-import { drawDraftHud } from './postDraft.js';
+import { drawDraftHud } from './draftHud.js';
 import { TEAM_MEMBERS } from './data/shopItems.js';
 
 export function resizeCanvas(canvas) {

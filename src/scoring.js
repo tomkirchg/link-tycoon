@@ -56,8 +56,10 @@ export function evaluatePost(config, state, draftMetrics = null) {
   const qPts = draftMetrics?.qualityPts || 0;
   const hPts = draftMetrics?.hypePts || 0;
   const teamContrib = draftMetrics?.teamContrib || 0;
-  const draftQualityBonus = Math.min(20, Math.round(Math.sqrt(qPts) * 2.5));
-  const draftHypeMult = 1 + Math.min(0.65, Math.sqrt(hPts) * 0.085);
+  const polishBonus = Math.round(((config.sliders.polish ?? 50) / 100) * 4);
+  const ctaMult = 1 + ((config.sliders.cta ?? 50) / 100) * 0.2;
+  const draftQualityBonus = Math.min(24, Math.round(Math.sqrt(qPts) * 2.1)) + polishBonus;
+  const draftHypeMult = (1 + Math.min(0.8, Math.sqrt(hPts) * 0.075)) * ctaMult;
 
   const equipQuality = Math.min(16, Math.round((state.qualityBonus || 0) * 0.65));
   const noise = (Math.random() - 0.5) * 6;
@@ -72,11 +74,11 @@ export function evaluatePost(config, state, draftMetrics = null) {
 
   const reachMult =
     Math.pow(state.reachMultiplier || 1, 0.7) * (1 + state.rankIndex * 0.62 + Math.sqrt(state.followers) * 0.018);
-  const baseReach = 20 * reachMult * viral.mult * draftHypeMult * streakMult * (trendMatch ? 1.45 : 1);
-  const followersGain = Math.max(1, Math.round(baseReach * (0.9 + Math.random() * 0.2)));
-  const moneyRate = Math.pow(state.moneyMultiplier || 1, 0.75) * (0.45 + state.rankIndex * 0.16);
-  const moneyGain = Math.max(2, Math.round(followersGain * moneyRate));
-  const likes = Math.max(3, Math.round(followersGain * (2.2 + score / 40)));
+  const baseReach = 28 * reachMult * viral.mult * draftHypeMult * streakMult * (trendMatch ? 1.45 : 1);
+  const followersGain = Math.max(2, Math.round(baseReach * (0.9 + Math.random() * 0.2)));
+  const moneyRate = Math.pow(state.moneyMultiplier || 1, 0.75) * (0.48 + state.rankIndex * 0.16);
+  const moneyGain = Math.max(3, Math.round(followersGain * moneyRate));
+  const likes = Math.max(4, Math.round(followersGain * (2.2 + score / 40)));
 
   recordDiscovery(state, config, comboCode, comboLabel, score, acc);
 

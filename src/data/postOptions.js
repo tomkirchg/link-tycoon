@@ -39,3 +39,45 @@ export const SLIDERS = [
 ];
 
 export const SLIDER_BUDGET = 200;
+
+export const DRAFT_STAGES = [
+  {
+    id: 'story',
+    step: 'Étape 1/3',
+    icon: '📝',
+    title: 'Fond & Storytelling',
+    subtitle: 'Dose la charge émotionnelle et le jargon B2B de ton brouillon.',
+    cta: '▶️ Rédiger le brouillon',
+    linked: false,
+    sliders: [
+      { id: 'emotion', label: 'Émotion / Larmes', icon: '💧', defaultVal: 50 },
+      { id: 'buzzwords', label: 'Buzzwords Corpo', icon: '📊', defaultVal: 50 },
+    ],
+  },
+  {
+    id: 'style',
+    step: 'Étape 2/3',
+    icon: '🦚',
+    title: 'Égo & Mise en Forme',
+    subtitle: 'Ajuste le niveau de humble-brag et la densité d’émojis IA.',
+    cta: '▶️ Mettre en forme',
+    linked: false,
+    sliders: [
+      { id: 'cringe', label: 'Humble-Brag / Égo', icon: '🦚', defaultVal: 50 },
+      { id: 'emojis', label: 'Emojis & Sauts IA', icon: '🚀', defaultVal: 50 },
+    ],
+  },
+  {
+    id: 'polish',
+    step: 'Étape 3/3',
+    icon: '🚀',
+    title: 'Polish & Algorithme',
+    subtitle: 'Répartis le sprint final entre Qualité jury et Boost viral (total 100%).',
+    cta: '🚀 Finaliser & Publier',
+    linked: true,
+    sliders: [
+      { id: 'polish', label: 'Relecture & Qualité', icon: '💎', defaultVal: 50 },
+      { id: 'cta', label: 'Call-to-Action Viral', icon: '📣', defaultVal: 50 },
+    ],
+  },
+];
