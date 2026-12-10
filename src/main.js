@@ -7,6 +7,7 @@ import { playClick, playType, playCash, playLevelUp, toggleMute } from './audio.
 import { initHud, updateHud, showToast } from './hud.js';
 import { initComposer, openComposer, closeComposer, closeReader, isModalOpen } from './composerUi.js';
 import { initNotebook, openNotebook, closeNotebook, isNotebookOpen } from './notebookUi.js';
+import { initShopUi, openShop, closeShop, isShopOpen } from './shopUi.js';
 import { publishPost, tickViralWave } from './postController.js';
 
 const canvas = document.getElementById('gameCanvas');
@@ -85,8 +86,14 @@ initComposer((cfg) => {
   if (publishPost(cfg, state, particles, view, handleLevelUp)) updateHud(state);
 });
 initNotebook();
+initShopUi((name, tab) => {
+  spawnBurst(particles, view.w * 0.5, view.h * 0.5, tab === 'team' ? ['👥', '✨'] : ['💻', '💶'], 12);
+  showToast(tab === 'team' ? `Recruté : ${name} !` : `Acheté : ${name} !`, 'good');
+  updateHud(state);
+});
 initHud({
   onWrite: handleOpenWrite,
+  onShop: () => openShop(state),
   onNotebook: () => openNotebook(state),
   onCoffee: handleCoffee,
   onNextWeek: handleNextWeek,
@@ -94,8 +101,8 @@ initHud({
 });
 canvas.addEventListener('click', handleCanvasClick);
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); return; }
-  if (isModalOpen() || isNotebookOpen()) return;
+  if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); closeShop(); return; }
+  if (isModalOpen() || isNotebookOpen() || isShopOpen()) return;
   if (e.code === 'Space') { e.preventDefault(); handleOpenWrite(); }
   else if (e.key === 'c' || e.key === 'C') handleCoffee();
   else if (e.key === 'm' || e.key === 'M') { toggleMute(); updateHud(state); }

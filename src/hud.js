@@ -23,6 +23,7 @@ export function initHud(handlers) {
   els.toasts = document.getElementById('toast-container');
 
   document.getElementById('btn-write').addEventListener('click', handlers.onWrite);
+  document.getElementById('btn-shop').addEventListener('click', handlers.onShop);
   document.getElementById('btn-notebook').addEventListener('click', handlers.onNotebook);
   document.getElementById('btn-coffee').addEventListener('click', handlers.onCoffee);
   document.getElementById('btn-week').addEventListener('click', handlers.onNextWeek);

@@ -14,7 +14,7 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
   - Calculer le score (note /100 + 4 avis de jurés satiriques), la portée virale et les revenus selon la matrice de synergies Sujet × Style × Curseurs.
   - Enregistrer les combinaisons découvertes dans un Carnet d'Analytics et animer la viralité en temps réel sur le Canvas (flots de réactions, screen shake, sons).
 
-- [ ] **Étape 4 : Progression (Étudiant → Roi du Monde), Boutique & Équipe**
+- [x] **Étape 4 : Progression (Étudiant → Roi du Monde), Boutique & Équipe**
   - Ajouter les 8 paliers de carrière avec transformation visuelle du décor Canvas (chambre étudiante → open space → penthouse → trône mondial).
   - Implémenter la boutique (matériel, IA, offres de monétisation) et le recrutement d'employés animés dans le bureau (stagiaire, ghostwriter, bot farm, directeur synergie).
 

@@ -21,3 +21,7 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/scoring.js` : Évalue chaque post (/100, viralité, avis du jury, gains) et enregistre les combos découverts. Exports : `evaluatePost`.
 - `src/postController.js` : Orchestre la publication d'un post et les vagues de particules virales sur le Canvas. Exports : `publishPost`, `tickViralWave`.
 - `src/notebookUi.js` : Affiche la modale Carnet de Recettes & Analytics listant les combinaisons découvertes. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.
+- `src/data/shopItems.js` : Liste les équipements/business à acheter et les membres d'équipe recrutables. Exports : `UPGRADES`, `TEAM_MEMBERS`.
+- `src/shop.js` : Gère les achats, recrutements et le recalcul idempotent de tous les bonus du joueur. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`.
+- `src/shopUi.js` : Gère la modale Boutique & Équipe à deux onglets. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
+- `src/officeDecor.js` : Dessine les 8 décors évolutifs de bureau (chambre CROUS → trône orbital) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.

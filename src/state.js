@@ -24,9 +24,12 @@ export function createInitialState() {
     coffeeCost: 5,
     passiveFollowersPerWeek: 0,
     passiveMoneyPerWeek: 10,
+    weeklyEnergyRefill: 45,
     qualityBonus: 0,
     reachMultiplier: 1,
     moneyMultiplier: 1,
+    ownedUpgrades: [],
+    hiredTeam: [],
     discoveredCombos: {},
     bestPostScore: 0,
     viralWave: null,
@@ -56,7 +59,7 @@ export function syncRank(state) {
 
 export function advanceWeek(state) {
   state.week += 1;
-  state.energy = Math.min(state.maxEnergy, state.energy + 45);
+  state.energy = Math.min(state.maxEnergy, state.energy + (state.weeklyEnergyRefill || 45));
   state.followers += state.passiveFollowersPerWeek;
   state.money += state.passiveMoneyPerWeek;
   return syncRank(state);

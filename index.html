@@ -72,6 +72,7 @@
 
   <footer id="action-dock">
     <button id="btn-write" class="btn-primary">✍️ Rédiger un Post <small>(Espace)</small></button>
+    <button id="btn-shop" class="btn-secondary">🛒 Boutique</button>
     <button id="btn-notebook" class="btn-secondary">📓 Recettes</button>
     <button id="btn-coffee" class="btn-secondary">☕ Café <small>(C)</small></button>
     <button id="btn-week" class="btn-secondary">⏩ Semaine +1</button>
@@ -131,6 +132,21 @@
       </div>
       <div id="notebook-summary" class="muted" style="font-weight:700"></div>
       <div id="notebook-list" class="notebook-list"></div>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🛒 Boutique & Équipe CorpoNet</h2>
+        <button id="btn-close-shop" class="icon-btn" title="Fermer">✕</button>
+      </div>
+      <div class="tab-bar">
+        <button id="tab-upgrades" class="tab-btn active">💻 Matériel & Business</button>
+        <button id="tab-team" class="tab-btn">👥 Équipe au Bureau</button>
+      </div>
+      <div id="shop-balance" class="muted" style="font-weight:700"></div>
+      <div id="shop-list" class="shop-list"></div>
     </div>
   </div>
 
