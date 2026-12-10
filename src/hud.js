@@ -52,22 +52,25 @@ export function updateHud(state) {
   }
 }
 
-export function prependFeedPost(author, role, body, statsText) {
+export function prependFeedPost(post, onRead) {
   const card = document.createElement('article');
-  card.className = 'post-card';
+  card.className = 'post-card clickable';
   card.innerHTML = `
     <div class="post-meta">
       <div class="avatar-dot">AS</div>
       <div>
-        <strong>${author}</strong>
-        <div class="muted">${role} · À l'instant</div>
+        <strong>${post.author}</strong>
+        <div class="muted">${post.role} · ${post.styleLabel}</div>
       </div>
     </div>
-    <p>${body}</p>
-    <div class="muted" style="margin-top:8px;font-weight:700">${statsText}</div>
+    <p class="post-preview"></p>
+    <span class="post-read-more">Lire le post complet (${post.comments.length} comm.) →</span>
+    <div class="muted" style="margin-top:6px;font-weight:700">👍 ${post.likes} · 👥 +${post.followersGain} · 💶 +${post.moneyGain} €</div>
   `;
+  card.querySelector('.post-preview').textContent = post.preview;
+  card.addEventListener('click', () => onRead && onRead(post));
   els.feed.prepend(card);
-  while (els.feed.children.length > 15) els.feed.lastElementChild.remove();
+  while (els.feed.children.length > 20) els.feed.lastElementChild.remove();
 }
 
 export function showToast(message, type = 'info') {

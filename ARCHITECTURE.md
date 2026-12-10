@@ -12,3 +12,8 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/particles.js` : Gère le système de particules visuelles (réactions, vapeur de café, texte flottant) et le screen shake. Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `triggerShake`, `spawnSteam`, `updateParticles`, `drawParticles`.
 - `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playViral`, `playCash`, `playLevelUp`, `toggleMute`, `isMuted`.
 - `src/hud.js` : Synchronise le DOM du HUD supérieur, les toasts et le fil CorpoNet avec l'état du jeu. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`.
+- `src/data/postOptions.js` : Définit les sujets, accroches, styles éditoriaux et curseurs disponibles dans le studio. Exports : `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `SLIDER_BUDGET`.
+- `src/data/postBodies.js` : Stocke la bibliothèque de récits satiriques par sujet et les intros par style. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
+- `src/data/postEndings.js` : Fournit les conclusions, buzzwords, P.S. humble-brag, hashtags et commentaires NPC. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`, `NPC_COMMENTS`.
+- `src/postGenerator.js` : Assemble dynamiquement un post CorpoNet complet et lisible à partir de la combinaison choisie. Exports : `generatePost`.
+- `src/composerUi.js` : Gère la modale du studio de rédaction (sélections + curseurs) et la modale de lecture complète d'un post. Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.

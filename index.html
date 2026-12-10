@@ -76,6 +76,49 @@
     <button id="btn-week" class="btn-secondary">⏩ Semaine +1</button>
   </footer>
 
+  <div id="composer-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>✍️ Studio de Post CorpoNet</h2>
+        <button id="btn-close-composer" class="icon-btn" title="Fermer">✕</button>
+      </div>
+      <div class="form-grid">
+        <label>Sujet du post<select id="sel-topic"></select></label>
+        <label>Accroche (Hook)<select id="sel-hook"></select></label>
+        <label>Style éditorial<select id="sel-style"></select></label>
+      </div>
+      <div class="sliders-header">
+        <strong>Dosage éditorial</strong>
+        <span id="slider-budget" class="muted">Points répartis : 200 / 200</span>
+      </div>
+      <div id="sliders-box" class="sliders-box"></div>
+      <div class="modal-actions">
+        <button id="btn-random-post" class="btn-secondary">🎲 Aléatoire</button>
+        <button id="btn-publish-post" class="btn-primary">🚀 Publier (-20 ⚡)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reader-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card reader-card">
+      <div class="modal-head">
+        <div class="post-meta" style="margin:0">
+          <div class="avatar-dot">AS</div>
+          <div>
+            <strong id="reader-author">Alex Synergie</strong>
+            <div id="reader-role" class="muted">Étudiant Paumé</div>
+          </div>
+        </div>
+        <button id="btn-close-reader" class="icon-btn" title="Fermer">✕</button>
+      </div>
+      <div id="reader-body" class="reader-body"></div>
+      <div id="reader-tags" class="reader-tags"></div>
+      <div id="reader-stats" class="reader-stats"></div>
+      <div class="comments-title">💬 Commentaires CorpoNet</div>
+      <div id="reader-comments" class="reader-comments"></div>
+    </div>
+  </div>
+
   <div id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="./src/main.js"></script>

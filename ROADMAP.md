@@ -6,7 +6,7 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
   - Créer `index.html`, `style.css` et les modules de base (`main.js`, `state.js`, `canvas.js`, `particles.js`, `audio.js`, `hud.js`).
   - Boucle `requestAnimationFrame` indépendante du framerate (`deltaTime <= 0.05s`), scène Canvas 2D procédurale animée (bureau étudiant, avatar qui tape, tasse de café, particules), audio Web Audio procédural et HUD fonctionnel avec action rapide de test.
 
-- [ ] **Étape 2 : Studio de Création de Posts & Bibliothèque Satirique**
+- [x] **Étape 2 : Studio de Création de Posts & Bibliothèque Satirique**
   - Implémenter le compositeur de posts (Sujet, Accroche, Ton/Style, 4 curseurs de dosage façon Game Dev Tycoon).
   - Créer une large bibliothèque modulaire de fragments corpo/IA/humble-brag, hashtags et commentaires NPC pour afficher chaque post complet et lisible dans le fil **CorpoNet**.
 

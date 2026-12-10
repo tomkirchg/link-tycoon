@@ -1,0 +1,41 @@
+export const TOPICS = [
+  { id: 'echec', label: 'Mon échec glorieux', icon: '📉', minRank: 0 },
+  { id: 'cafe', label: 'Routine 4h30 & Bain Glacé', icon: '🥶', minRank: 0 },
+  { id: 'ia', label: "L'IA va tout remplacer", icon: '🤖', minRank: 0 },
+  { id: 'recrutement', label: 'Profil atypique embauché', icon: '🤝', minRank: 0 },
+  { id: 'bebe', label: 'Mon chien/enfant & le B2B', icon: '🐶', minRank: 0 },
+  { id: 'teletravail', label: 'Télétravail vs Open Space', icon: '🏠', minRank: 0 },
+  { id: 'demission', label: 'Quitter un CDI à 150k€', icon: '🚪', minRank: 1 },
+  { id: 'licenciement', label: 'Licenciement bienveillant', icon: '💔', minRank: 2 },
+  { id: 'avion', label: 'Épiphanie en Classe Affaires', icon: '✈️', minRank: 3 },
+  { id: 'million', label: '1M€ générés en 12 jours', icon: '💰', minRank: 4 },
+];
+
+export const HOOKS = [
+  { id: 'unpopular', label: 'Opinion impopulaire :', text: 'Opinion impopulaire (mais quelqu’un doit le dire) :' },
+  { id: 'stop', label: 'Arrêtez de scroller 30s', text: 'Arrêtez de scroller 30 secondes. Ce post peut sauver votre trimestre.' },
+  { id: 'refused', label: "J'ai refusé 200k€ hier", text: "Hier, j'ai refusé un poste de VP à 200k€ + voiture de fonction." },
+  { id: 'cry', label: "J'ai pleuré aux toilettes", text: "J'ai pleuré 14 minutes dans les toilettes de l'open space ce matin." },
+  { id: 'secret', label: "Personne n'ose en parler", text: "99% des dirigeants le cachent. Aujourd'hui, je brise le silence." },
+  { id: 'ai_intro', label: 'Dans un monde en mutation...', text: 'Dans un monde en constante mutation, il est crucial de naviguer vers l’excellence.' },
+  { id: 'metro', label: 'Un inconnu dans le métro', text: "Ce matin, un sans-abri dans le métro m'a regardé droit dans les yeux." },
+  { id: 'quit', label: "J'ai failli tout supprimer", text: "J'ai failli fermer mon compte et partir élever des chèvres agiles." },
+];
+
+export const STYLES = [
+  { id: 'corpo', label: 'Ultra-Corpo Bullshit', icon: '💼' },
+  { id: 'ai_gen', label: '100% Généré par IA', icon: '✨' },
+  { id: 'humble', label: 'Humble-Brag Larmoyant', icon: '🥹' },
+  { id: 'story', label: 'Storytelling 1 Phrase/Ligne', icon: '🎭' },
+  { id: 'listicle', label: 'Listicle Pseudo-Scientifique', icon: '📋' },
+  { id: 'provoc', label: 'Provocateur Clivant', icon: '🔥' },
+];
+
+export const SLIDERS = [
+  { id: 'emotion', label: 'Émotion / Larmes', icon: '💧' },
+  { id: 'buzzwords', label: 'Buzzwords Corpo', icon: '📊' },
+  { id: 'cringe', label: 'Humble-Brag / Égo', icon: '🦚' },
+  { id: 'emojis', label: 'Emojis & Sauts IA', icon: '🚀' },
+];
+
+export const SLIDER_BUDGET = 200;
