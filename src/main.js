@@ -1,17 +1,13 @@
-import { createInitialState, advanceWeek, drinkCoffee, syncRank, getCurrentRank } from './state.js';
+import { createInitialState, advanceWeek, drinkCoffee, syncRank } from './state.js';
 import { resizeCanvas, renderScene } from './canvas.js';
 import {
-  createParticleSystem,
-  spawnBurst,
-  spawnFloatText,
-  spawnSteam,
-  triggerShake,
-  updateParticles,
+  createParticleSystem, spawnBurst, spawnFloatText, spawnSteam, triggerShake, updateParticles,
 } from './particles.js';
-import { playClick, playType, playViral, playCash, playLevelUp, toggleMute } from './audio.js';
-import { initHud, updateHud, prependFeedPost, showToast } from './hud.js';
-import { generatePost } from './postGenerator.js';
-import { initComposer, openComposer, openPostReader, closeComposer, closeReader, isModalOpen } from './composerUi.js';
+import { playClick, playType, playCash, playLevelUp, toggleMute } from './audio.js';
+import { initHud, updateHud, showToast } from './hud.js';
+import { initComposer, openComposer, closeComposer, closeReader, isModalOpen } from './composerUi.js';
+import { initNotebook, openNotebook, closeNotebook, isNotebookOpen } from './notebookUi.js';
+import { publishPost, tickViralWave } from './postController.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -25,7 +21,7 @@ function handleLevelUp(newRank) {
   if (!newRank) return;
   playLevelUp();
   triggerShake(particles, 10, 0.35);
-  spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 22);
+  spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 24);
   showToast(`Promotion : ${newRank.title} !`, 'good');
 }
 
@@ -38,41 +34,9 @@ function handleOpenWrite() {
   openComposer(state.rankIndex);
 }
 
-function handlePublishPost(config) {
-  if (state.energy < 20) return;
-  state.energy -= 20;
-  state.typingTimer = 1.4;
-  state.postsCount += 1;
-
-  const rank = getCurrentRank(state);
-  const post = generatePost(config, state.playerName, rank.title, state.postsCount);
-  const gain = 18 + Math.floor(Math.random() * 28) + state.rankIndex * 25;
-  const cash = 8 + Math.floor(gain * 0.55);
-  post.likes = gain * 2 + Math.floor(Math.random() * 20);
-  post.followersGain = gain;
-  post.moneyGain = cash;
-
-  state.followers += gain;
-  state.money += cash;
-  state.feed.unshift(post);
-
-  playViral();
-  triggerShake(particles, 5, 0.14);
-  spawnBurst(particles, view.w * 0.5, view.h * 0.52, ['👍', '🔥', '👏', '💡'], 14);
-  spawnFloatText(particles, view.w * 0.5, view.h * 0.46, `+${gain} abonnés  +${cash} €`, '#1d4ed8');
-
-  prependFeedPost(post, openPostReader);
-  openPostReader(post);
-  handleLevelUp(syncRank(state));
-  updateHud(state);
-}
-
 function handleCoffee() {
   const res = drinkCoffee(state);
-  if (!res.ok) {
-    showToast(res.reason, 'warn');
-    return;
-  }
+  if (!res.ok) return showToast(res.reason, 'warn');
   playCash();
   spawnFloatText(particles, view.w * 0.5 + 95, view.h * 0.6, '+35% ⚡', '#16a34a');
   showToast(res.cost > 0 ? `Espresso bu (-${res.cost} €)` : 'Café soluble gratuit !', 'good');
@@ -92,30 +56,13 @@ function handleCanvasClick(e) {
   const x = e.clientX - rect.left;
   const y = e.clientY - rect.top;
   state.typingTimer = 0.45;
-  state.followers += 1;
+  const gain = 1 + state.rankIndex * 2;
+  state.followers += gain;
   playType();
   spawnBurst(particles, x, y, ['💡', '👍'], 4);
-  spawnFloatText(particles, x, y - 10, '+1 abonné', '#2563eb');
+  spawnFloatText(particles, x, y - 10, `+${gain} abonné${gain > 1 ? 's' : ''}`, '#2563eb');
   handleLevelUp(syncRank(state));
   updateHud(state);
-}
-
-function handleKeyDown(e) {
-  if (e.key === 'Escape') {
-    closeComposer();
-    closeReader();
-    return;
-  }
-  if (isModalOpen()) return;
-  if (e.code === 'Space') {
-    e.preventDefault();
-    handleOpenWrite();
-  } else if (e.key === 'c' || e.key === 'C') {
-    handleCoffee();
-  } else if (e.key === 'm' || e.key === 'M') {
-    toggleMute();
-    updateHud(state);
-  }
 }
 
 function loop(now) {
@@ -123,6 +70,7 @@ function loop(now) {
   lastTime = now;
   elapsed += dt;
   if (state.typingTimer > 0) state.typingTimer = Math.max(0, state.typingTimer - dt);
+  tickViralWave(state, particles, view, dt);
   particles.steamTimer += dt;
   if (particles.steamTimer >= 0.4) {
     particles.steamTimer = 0;
@@ -133,15 +81,25 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-initComposer(handlePublishPost);
+initComposer((cfg) => {
+  if (publishPost(cfg, state, particles, view, handleLevelUp)) updateHud(state);
+});
+initNotebook();
 initHud({
   onWrite: handleOpenWrite,
+  onNotebook: () => openNotebook(state),
   onCoffee: handleCoffee,
   onNextWeek: handleNextWeek,
   onToggleMute: () => { toggleMute(); updateHud(state); },
 });
 canvas.addEventListener('click', handleCanvasClick);
-window.addEventListener('keydown', handleKeyDown);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); return; }
+  if (isModalOpen() || isNotebookOpen()) return;
+  if (e.code === 'Space') { e.preventDefault(); handleOpenWrite(); }
+  else if (e.key === 'c' || e.key === 'C') handleCoffee();
+  else if (e.key === 'm' || e.key === 'M') { toggleMute(); updateHud(state); }
+});
 window.addEventListener('resize', () => { view = resizeCanvas(canvas); });
 updateHud(state);
 requestAnimationFrame(loop);

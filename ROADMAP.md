@@ -10,7 +10,7 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
   - Implémenter le compositeur de posts (Sujet, Accroche, Ton/Style, 4 curseurs de dosage façon Game Dev Tycoon).
   - Créer une large bibliothèque modulaire de fragments corpo/IA/humble-brag, hashtags et commentaires NPC pour afficher chaque post complet et lisible dans le fil **CorpoNet**.
 
-- [ ] **Étape 3 : Moteur de Scoring, Synergies Cachées & Carnet de Recettes**
+- [x] **Étape 3 : Moteur de Scoring, Synergies Cachées & Carnet de Recettes**
   - Calculer le score (note /100 + 4 avis de jurés satiriques), la portée virale et les revenus selon la matrice de synergies Sujet × Style × Curseurs.
   - Enregistrer les combinaisons découvertes dans un Carnet d'Analytics et animer la viralité en temps réel sur le Canvas (flots de réactions, screen shake, sons).
 

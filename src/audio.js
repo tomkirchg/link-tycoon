@@ -53,6 +53,11 @@ export function playLevelUp() {
   notes.forEach((n, i) => tone(n, 0.16, 'triangle', 0.1, n * 1.02, i * 0.09));
 }
 
+export function playFlop() {
+  tone(260, 0.16, 'sawtooth', 0.06, 180, 0);
+  tone(175, 0.24, 'sawtooth', 0.06, 120, 0.14);
+}
+
 export function toggleMute() {
   muted = !muted;
   return muted;

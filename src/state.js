@@ -24,6 +24,13 @@ export function createInitialState() {
     coffeeCost: 5,
     passiveFollowersPerWeek: 0,
     passiveMoneyPerWeek: 10,
+    qualityBonus: 0,
+    reachMultiplier: 1,
+    moneyMultiplier: 1,
+    discoveredCombos: {},
+    bestPostScore: 0,
+    viralWave: null,
+    activeTrend: null,
   };
 }
 

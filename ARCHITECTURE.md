@@ -17,3 +17,7 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/data/postEndings.js` : Fournit les conclusions, buzzwords, P.S. humble-brag, hashtags et commentaires NPC. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`, `NPC_COMMENTS`.
 - `src/postGenerator.js` : Assemble dynamiquement un post CorpoNet complet et lisible à partir de la combinaison choisie. Exports : `generatePost`.
 - `src/composerUi.js` : Gère la modale du studio de rédaction (sélections + curseurs) et la modale de lecture complète d'un post. Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
+- `src/data/synergies.js` : Définit la matrice cachée de synergies Sujet × Style × Curseurs, les bonus d'accroche et les 4 jurés satiriques. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
+- `src/scoring.js` : Évalue chaque post (/100, viralité, avis du jury, gains) et enregistre les combos découverts. Exports : `evaluatePost`.
+- `src/postController.js` : Orchestre la publication d'un post et les vagues de particules virales sur le Canvas. Exports : `publishPost`, `tickViralWave`.
+- `src/notebookUi.js` : Affiche la modale Carnet de Recettes & Analytics listant les combinaisons découvertes. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.

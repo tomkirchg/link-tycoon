@@ -72,6 +72,7 @@
 
   <footer id="action-dock">
     <button id="btn-write" class="btn-primary">✍️ Rédiger un Post <small>(Espace)</small></button>
+    <button id="btn-notebook" class="btn-secondary">📓 Recettes</button>
     <button id="btn-coffee" class="btn-secondary">☕ Café <small>(C)</small></button>
     <button id="btn-week" class="btn-secondary">⏩ Semaine +1</button>
   </footer>
@@ -111,11 +112,25 @@
         </div>
         <button id="btn-close-reader" class="icon-btn" title="Fermer">✕</button>
       </div>
+      <div id="reader-score-banner" class="score-banner"></div>
       <div id="reader-body" class="reader-body"></div>
       <div id="reader-tags" class="reader-tags"></div>
       <div id="reader-stats" class="reader-stats"></div>
+      <div class="comments-title">🏆 Notes du Jury CorpoNet</div>
+      <div id="reader-reviews" class="reviews-grid"></div>
       <div class="comments-title">💬 Commentaires CorpoNet</div>
       <div id="reader-comments" class="reader-comments"></div>
+    </div>
+  </div>
+
+  <div id="notebook-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📓 Carnet de Recettes & Analytics</h2>
+        <button id="btn-close-notebook" class="icon-btn" title="Fermer">✕</button>
+      </div>
+      <div id="notebook-summary" class="muted" style="font-weight:700"></div>
+      <div id="notebook-list" class="notebook-list"></div>
     </div>
   </div>
 

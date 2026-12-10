@@ -112,10 +112,19 @@ export function isModalOpen() {
 export function openPostReader(post) {
   document.getElementById('reader-author').textContent = post.author;
   document.getElementById('reader-role').textContent = `${post.role} · ${post.styleLabel}`;
+  const ev = post.eval;
+  document.getElementById('reader-score-banner').innerHTML = ev
+    ? `<span>${ev.viralLabel} · ${ev.comboLabel} · ${ev.sliderHint}${ev.hookMatch ? ' · Hook ⚡' : ''}${ev.trendMatch ? ' · Tendance 📈' : ''}</span><span class="score-pill">${ev.score}/100</span>`
+    : '';
   document.getElementById('reader-body').textContent = post.text;
   document.getElementById('reader-tags').textContent = post.hashtags.join(' ');
   document.getElementById('reader-stats').textContent =
     `👍 ${post.likes} réactions · 👥 +${post.followersGain} abonnés · 💶 +${post.moneyGain} €`;
+  document.getElementById('reader-reviews').innerHTML = (ev?.reviews || [])
+    .map(
+      (r) => `<div class="review-card"><div class="review-top"><span>${r.name}</span><span class="review-score">${r.score10}/10</span></div><div class="muted">${r.quote}</div></div>`
+    )
+    .join('');
   document.getElementById('reader-comments').innerHTML = post.comments
     .map(
       (c) => `<div class="npc-comment"><strong>${c.author}</strong> <span class="muted">· ${c.role}</span><p>${c.text}</p></div>`

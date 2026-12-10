@@ -23,6 +23,7 @@ export function initHud(handlers) {
   els.toasts = document.getElementById('toast-container');
 
   document.getElementById('btn-write').addEventListener('click', handlers.onWrite);
+  document.getElementById('btn-notebook').addEventListener('click', handlers.onNotebook);
   document.getElementById('btn-coffee').addEventListener('click', handlers.onCoffee);
   document.getElementById('btn-week').addEventListener('click', handlers.onNextWeek);
   els.muteBtn.addEventListener('click', handlers.onToggleMute);
@@ -55,6 +56,7 @@ export function updateHud(state) {
 export function prependFeedPost(post, onRead) {
   const card = document.createElement('article');
   card.className = 'post-card clickable';
+  const scoreBadge = post.eval ? `<strong>${post.eval.score}/100</strong> · ${post.eval.viralLabel}` : '';
   card.innerHTML = `
     <div class="post-meta">
       <div class="avatar-dot">AS</div>
@@ -63,9 +65,10 @@ export function prependFeedPost(post, onRead) {
         <div class="muted">${post.role} · ${post.styleLabel}</div>
       </div>
     </div>
+    <div class="muted" style="margin-bottom:5px">${scoreBadge}</div>
     <p class="post-preview"></p>
-    <span class="post-read-more">Lire le post complet (${post.comments.length} comm.) →</span>
-    <div class="muted" style="margin-top:6px;font-weight:700">👍 ${post.likes} · 👥 +${post.followersGain} · 💶 +${post.moneyGain} €</div>
+    <span class="post-read-more">Lire le post & avis du jury →</span>
+    <div class="muted" style="margin-top:6px;font-weight:700">👍 ${formatNum(post.likes)} · 👥 +${formatNum(post.followersGain)} · 💶 +${formatNum(post.moneyGain)} €</div>
   `;
   card.querySelector('.post-preview').textContent = post.preview;
   card.addEventListener('click', () => onRead && onRead(post));
