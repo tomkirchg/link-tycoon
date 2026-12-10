@@ -9,23 +9,25 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/main.js` : Initialise le jeu, orchestre la boucle `requestAnimationFrame` (`deltaTime <= 0.05s`) et relie entrées, rendu et HUD. Exports : aucun (point d'entrée).
 - `src/state.js` : Gère l'état global du joueur (rang, abonnés, argent, énergie, semaine, historique) et les constantes de paliers. Exports : `RANKS`, `createInitialState`, `getCurrentRank`, `getNextRank`, `syncRank`, `advanceWeek`, `drinkCoffee`.
 - `src/canvas.js` : Dessine la scène procédurale du bureau évolutif et l'avatar animé sur le Canvas 2D. Exports : `resizeCanvas`, `renderScene`.
-- `src/particles.js` : Gère le système de particules visuelles (réactions, vapeur de café, texte flottant) et le screen shake. Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `triggerShake`, `spawnSteam`, `updateParticles`, `drawParticles`.
-- `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playViral`, `playCash`, `playLevelUp`, `playFlop`, `playAchievement`, `playVictoryFanfare`, `toggleMute`, `isMuted`.
-- `src/hud.js` : Synchronise le DOM du HUD supérieur, les toasts et le fil CorpoNet avec l'état du jeu. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`.
+- `src/particles.js` : Système de particules optimisé (cache sprites offscreen, plafonds stricts, swap-remove O(1), bulles de rédaction GDT, screen shake). Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `spawnDevBubble`, `triggerShake`, `spawnSteam`, `updateParticles`, `drawParticles`.
+- `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playBubblePop`, `playViral`, `playCash`, `playLevelUp`, `playFlop`, `playAchievement`, `playVictoryFanfare`, `toggleMute`, `isMuted`.
+- `src/hud.js` : Synchronise le DOM du HUD supérieur (sans spoiler les prochains rangs), le thème d'accentuation, les toasts et le fil CorpoNet. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`.
 - `src/data/postOptions.js` : Définit les sujets, accroches, styles éditoriaux et curseurs disponibles dans le studio. Exports : `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `SLIDER_BUDGET`.
 - `src/data/postBodies.js` : Stocke la bibliothèque de récits satiriques par sujet et les intros par style. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
 - `src/data/postEndings.js` : Fournit les conclusions, buzzwords, P.S. humble-brag, hashtags et commentaires NPC. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`, `NPC_COMMENTS`.
 - `src/postGenerator.js` : Assemble dynamiquement un post CorpoNet complet et lisible à partir de la combinaison choisie. Exports : `generatePost`.
-- `src/composerUi.js` : Gère la modale du studio de rédaction (sélections + curseurs) et la modale de lecture complète d'un post. Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
+- `src/composerUi.js` : Gère la modale du studio de rédaction (aperçu mémoire des combos, chargement du meilleur dosage, explorateur de combos inédits) et la modale de lecture. Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
 - `src/data/synergies.js` : Définit la matrice cachée de synergies Sujet × Style × Curseurs, les bonus d'accroche et les 4 jurés satiriques. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
-- `src/scoring.js` : Évalue chaque post (/100, viralité, avis du jury, gains) et enregistre les combos découverts. Exports : `evaluatePost`.
-- `src/postController.js` : Orchestre la publication d'un post et les vagues de particules virales sur le Canvas. Exports : `publishPost`, `tickViralWave`.
+- `src/scoring.js` : Évalue chaque post (/100, viralité, fatigue algo, série, bonus rédaction/équipe, avis du jury, gains) et enregistre les combos découverts. Exports : `evaluatePost`.
+- `src/postDraft.js` : Gère la rédaction temporisée façon Game Dev Tycoon (bulles Qualité/Hype générées par le joueur et l'équipe, HUD de progression Canvas). Exports : `getTeamSlots`, `startDraft`, `boostDraft`, `tickDraft`, `drawDraftHud`.
+- `src/postController.js` : Finalise la publication d'un post rédigé et gère les vagues de particules virales. Exports : `finalizePost`, `tickViralWave`.
 - `src/notebookUi.js` : Affiche la modale Carnet de Recettes & Analytics listant les combinaisons découvertes. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.
-- `src/data/shopItems.js` : Liste les équipements/business à acheter et les membres d'équipe recrutables. Exports : `UPGRADES`, `TEAM_MEMBERS`.
+- `src/data/shopItems.js` : Liste les équipements/business à acheter et les membres d'équipe recrutables (avec spécialités de rédaction). Exports : `UPGRADES`, `TEAM_MEMBERS`.
 - `src/shop.js` : Gère les achats, recrutements et le recalcul idempotent de tous les bonus du joueur. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`.
 - `src/shopUi.js` : Gère la modale Boutique & Équipe à deux onglets. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
-- `src/officeDecor.js` : Dessine les 8 décors évolutifs de bureau (chambre CROUS → trône orbital) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.
+- `src/officeDecor.js` : Dessine les 8 ambiances architecturales distinctes (fenêtres, vistas météo/villes/espace) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.
+- `src/officeProps.js` : Dessine les accessoires et mobiliers emblématiques propres à chacun des 8 rangs. Exports : `drawRankProps`.
 - `src/data/events.js` : Fournit la rotation des tendances hebdomadaires et les dilemmes satiriques aléatoires. Exports : `pickWeeklyTrend`, `RANDOM_EVENTS`.
 - `src/eventsUi.js` : Gère le changement de tendance et la modale interactive d'événements aléatoires. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
 - `src/storage.js` : Gère la sauvegarde automatique, le chargement, la réinitialisation et la Nouvelle Partie+ via `localStorage`. Exports : `saveGame`, `loadGame`, `clearSave`, `startNewGamePlus`.
-- `src/victoryUi.js` : Gère les 8 succès de carrière, la modale Succès et la cérémonie de victoire Roi du Monde (Mode Infini / NG+). Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.
+- `src/victoryUi.js` : Gère les 8 succès de carrière (rangs futurs masqués avant déblocage), la modale Succès et la cérémonie de victoire. Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.

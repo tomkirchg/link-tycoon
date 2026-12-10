@@ -18,7 +18,14 @@ export function loadGame() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw);
-    const merged = { ...base, ...parsed, viralWave: null, typingTimer: 0 };
+    const merged = {
+      ...base,
+      ...parsed,
+      viralWave: null,
+      typingTimer: 0,
+      recentCombos: Array.isArray(parsed.recentCombos) ? parsed.recentCombos : [],
+      recentTopics: Array.isArray(parsed.recentTopics) ? parsed.recentTopics : [],
+    };
     recalcBonuses(merged);
     return merged;
   } catch {

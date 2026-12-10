@@ -38,6 +38,12 @@ export function playType() {
   tone(f, 0.035, 'square', 0.03, f * 0.7);
 }
 
+export function playBubblePop(kind = 'quality') {
+  const base = kind === 'crit' ? 880 : kind === 'hype' ? 580 : 460;
+  const f = base + Math.random() * 90;
+  tone(f, 0.075, 'sine', 0.045, f * 1.28);
+}
+
 export function playViral() {
   tone(440, 0.09, 'triangle', 0.09, 660, 0);
   tone(660, 0.12, 'triangle', 0.09, 990, 0.07);

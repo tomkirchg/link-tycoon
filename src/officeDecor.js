@@ -1,13 +1,80 @@
+import { drawRankProps } from './officeProps.js';
+import { getTeamSlots } from './postDraft.js';
+
 const PALETTES = [
-  { wallTop: '#dbeafe', wallBot: '#f1f5f9', floor: '#94a3b8', sky: '#7dd3fc', poster: 'HUSTLE 24/7' },
-  { wallTop: '#e0f2fe', wallBot: '#f8fafc', floor: '#cbd5e1', sky: '#60a5fa', poster: 'SYNERGIE' },
-  { wallTop: '#e0e7ff', wallBot: '#f1f5f9', floor: '#94a3b8', sky: '#38bdf8', poster: 'KPI FIRST' },
-  { wallTop: '#ede9fe', wallBot: '#f5f3ff', floor: '#64748b', sky: '#818cf8', poster: 'DISRUPT!' },
-  { wallTop: '#fce7f3', wallBot: '#fdf2f8', floor: '#475569', sky: '#fb7185', poster: 'SCALE UP' },
-  { wallTop: '#1e293b', wallBot: '#334155', floor: '#1e293b', sky: '#f59e0b', poster: 'CEO LIFE' },
-  { wallTop: '#0f172a', wallBot: '#1e1b4b', floor: '#1c1917', sky: '#f97316', poster: 'MINDSET' },
-  { wallTop: '#020617', wallBot: '#0f172a', floor: '#78350f', sky: '#020617', poster: 'ROI DU MONDE' },
+  { wallTop: '#e2e8f0', wallBot: '#cbd5e1', floor: '#78716c', floorBot: '#44403c', sky: '#94a3b8', poster: 'HUSTLE 24/7' },
+  { wallTop: '#e0f2fe', wallBot: '#f1f5f9', floor: '#64748b', floorBot: '#334155', sky: '#60a5fa', poster: 'SYNERGIE' },
+  { wallTop: '#ecfeff', wallBot: '#f8fafc', floor: '#b45309', floorBot: '#78350f', sky: '#38bdf8', poster: 'KPI FIRST' },
+  { wallTop: '#1e1b4b', wallBot: '#312e81', floor: '#334155', floorBot: '#0f172a', sky: '#4338ca', poster: 'DISRUPT!' },
+  { wallTop: '#7f1d1d', wallBot: '#450a0a', floor: '#44403c', floorBot: '#1c1917', sky: '#fb7185', poster: 'SCALE UP' },
+  { wallTop: '#0f172a', wallBot: '#1e293b', floor: '#0f172a', floorBot: '#020617', sky: '#1e3a8a', poster: 'CEO LIFE' },
+  { wallTop: '#451a03', wallBot: '#1c1917', floor: '#292524', floorBot: '#0c0a09', sky: '#f97316', poster: 'MINDSET' },
+  { wallTop: '#020617', wallBot: '#0f172a', floor: '#451a03', floorBot: '#020617', sky: '#020617', poster: 'ORBITAL' },
 ];
+
+function drawWindowVista(ctx, win, time, rankId, sky) {
+  ctx.fillStyle = sky;
+  ctx.fillRect(win.x, win.y, win.w, win.h);
+  if (rankId === 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 14; i++) {
+      const rx = win.x + ((i * 29 + time * 18) % win.w);
+      const ry = win.y + ((i * 37 + time * 85) % win.h);
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 10); ctx.stroke();
+    }
+    return;
+  }
+  if (rankId >= 7) {
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 32; i++) {
+      const sz = i % 4 === 0 ? 3 : 2;
+      ctx.fillRect(win.x + ((i * 53 + time * 5) % win.w), win.y + ((i * 29) % (win.h - 28)), sz, sz);
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(win.x, win.y, win.w, win.h); ctx.clip();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.arc(win.x + win.w * 0.5, win.y + win.h + 105, 165, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(win.x + ((time * 26) % (win.w + 30)) - 15, win.y + 34, 10, 4);
+    ctx.restore();
+    return;
+  }
+  if (rankId === 4 || rankId === 6) {
+    ctx.fillStyle = rankId === 6 ? '#fde047' : '#fdba74';
+    ctx.beginPath();
+    ctx.arc(win.x + win.w * 0.72, win.y + win.h * 0.48, rankId === 6 ? 34 : 24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (rankId <= 4) {
+    ctx.fillStyle = rankId >= 3 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.85)';
+    const cx = win.x + ((time * 14) % (win.w + 40)) - 20;
+    ctx.beginPath();
+    ctx.arc(cx, win.y + 32, 14, 0, Math.PI * 2);
+    ctx.arc(cx + 15, win.y + 28, 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const cols = rankId >= 5 ? 14 : 9;
+  const colW = win.w / cols;
+  for (let i = 0; i < cols; i++) {
+    const bh = 26 + ((i * 29 + rankId * 11) % (rankId >= 5 ? 110 : 62));
+    const bx = win.x + i * colW;
+    const by = win.y + win.h - bh;
+    ctx.fillStyle = rankId >= 5 ? '#020617' : rankId >= 3 ? '#1e293b' : '#475569';
+    ctx.fillRect(bx, by, colW - 3, bh);
+    if (rankId >= 3) {
+      ctx.fillStyle = rankId === 6 ? '#fde047' : '#fbbf24';
+      for (let wy = by + 8; wy < win.y + win.h - 8; wy += 12) {
+        if ((i + wy) % 3 !== 0) ctx.fillRect(bx + 4, wy, Math.max(3, colW - 12), 4);
+      }
+    }
+  }
+}
 
 export function drawOfficeEnvironment(ctx, w, h, time, rank) {
   const pal = PALETTES[rank.id] || PALETTES[0];
@@ -15,93 +82,50 @@ export function drawOfficeEnvironment(ctx, w, h, time, rank) {
   grad.addColorStop(0, pal.wallTop);
   grad.addColorStop(0.65, pal.wallBot);
   grad.addColorStop(0.651, pal.floor);
-  grad.addColorStop(1, '#0f172a');
+  grad.addColorStop(1, pal.floorBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  const winW = Math.min(rank.id >= 5 ? 420 : 280, w * (rank.id >= 5 ? 0.56 : 0.38));
-  const winH = Math.min(165, h * 0.32);
-  const winX = w * 0.5 - winW * 0.5;
-  const winY = h * 0.08;
+  const winRatio = rank.id >= 5 ? 0.72 : rank.id === 0 ? 0.24 : 0.44;
+  const winW = Math.min(rank.id >= 5 ? 580 : 320, w * winRatio);
+  const winH = Math.min(rank.id >= 5 ? 210 : 155, h * (rank.id >= 5 ? 0.4 : 0.3));
+  const win = { x: w * 0.5 - winW * 0.5, y: h * 0.07, w: winW, h: winH };
 
-  ctx.fillStyle = pal.sky;
-  ctx.fillRect(winX, winY, winW, winH);
+  drawWindowVista(ctx, win, time, rank.id, pal.sky);
+  ctx.strokeStyle = rank.id >= 6 ? '#f59e0b' : rank.id >= 3 ? '#0f172a' : '#334155';
+  ctx.lineWidth = rank.id >= 5 ? 8 : 5;
+  ctx.strokeRect(win.x, win.y, win.w, win.h);
+  drawRankProps(ctx, w, h, time, rank.id, win);
 
-  if (rank.id === 7) {
-    // Space stars & Earth horizon for Roi du Monde
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 24; i++) {
-      const sx = winX + ((i * 53 + time * 4) % winW);
-      const sy = winY + ((i * 29) % (winH - 40));
-      ctx.fillRect(sx, sy, 2, 2);
-    }
-    ctx.fillStyle = '#2563eb';
-    ctx.beginPath();
-    ctx.arc(winX + winW * 0.5, winY + winH + 95, 145, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.fill();
-  } else {
-    // Clouds
-    ctx.fillStyle = rank.id >= 5 ? 'rgba(254,215,170,0.45)' : 'rgba(255,255,255,0.85)';
-    const cx = winX + ((time * 14) % (winW + 40)) - 20;
-    ctx.beginPath();
-    ctx.arc(cx, winY + 34, 15, 0, Math.PI * 2);
-    ctx.arc(cx + 16, winY + 30, 19, 0, Math.PI * 2);
-    ctx.fill();
-    // City skyline starting from Rank 1
-    if (rank.id >= 1) {
-      ctx.fillStyle = rank.id >= 5 ? '#0f172a' : '#475569';
-      for (let i = 0; i < 9; i++) {
-        const bh = 28 + ((i * 23) % 58);
-        ctx.fillRect(winX + i * (winW / 9), winY + winH - bh, winW / 9 - 4, bh);
-      }
-    }
-  }
-
-  // Window frame
-  ctx.strokeStyle = rank.id >= 6 ? '#f59e0b' : '#334155';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(winX, winY, winW, winH);
-
-  // Motivational poster or golden frame
-  if (winX > 110) {
-    ctx.fillStyle = rank.id >= 6 ? '#f59e0b' : '#0f172a';
-    ctx.fillRect(winX - 106, winY + 18, 86, 96);
+  if (rank.id <= 3 && win.x > 118) {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(win.x - 104, win.y + 18, 84, 90);
     ctx.fillStyle = rank.accent;
-    ctx.fillRect(winX - 100, winY + 24, 74, 84);
+    ctx.fillRect(win.x - 98, win.y + 24, 72, 78);
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(pal.poster, winX - 63, winY + 70);
+    ctx.fillText(pal.poster, win.x - 62, win.y + 66);
   }
 }
 
-export function drawTeamMembers(ctx, w, h, time, hiredIds, membersData) {
+export function drawTeamMembers(ctx, w, h, time, hiredIds, membersData, isDrafting) {
   if (!hiredIds || hiredIds.length === 0) return;
-  const slots = [
-    { x: w * 0.16, y: h * 0.68 },
-    { x: w * 0.84, y: h * 0.68 },
-    { x: w * 0.12, y: h * 0.82 },
-    { x: w * 0.88, y: h * 0.82 },
-    { x: w * 0.27, y: h * 0.84 },
-    { x: w * 0.73, y: h * 0.84 },
-  ];
+  const slots = getTeamSlots(w, h);
+  const speed = isDrafting ? 16 : 6;
+  const amp = isDrafting ? 3.5 : 2;
   hiredIds.forEach((id, idx) => {
     const slot = slots[idx % slots.length];
     const m = membersData.find((x) => x.id === id);
     if (!m || !slot) return;
-    const bob = Math.sin(time * 8 + idx * 1.4) * 2.5;
+    const bob = Math.sin(time * speed + idx * 1.4) * amp;
     ctx.fillStyle = m.color;
-    ctx.beginPath();
-    ctx.roundRect(slot.x - 16, slot.y - 24 + bob * 0.4, 32, 30, 8);
-    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(slot.x - 16, slot.y - 24 + bob * 0.4, 32, 30, 8); ctx.fill();
     ctx.fillStyle = '#fde68a';
-    ctx.beginPath();
-    ctx.arc(slot.x, slot.y - 36 + bob, 13, 0, Math.PI * 2);
-    ctx.fill();
-    // Mini desk & laptop
+    ctx.beginPath(); ctx.arc(slot.x, slot.y - 36 + bob, 13, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#64748b';
     ctx.fillRect(slot.x - 28, slot.y + 4, 56, 10);
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = isDrafting ? '#38bdf8' : '#0f172a';
     ctx.fillRect(slot.x - 12, slot.y - 12, 24, 16);
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'center';

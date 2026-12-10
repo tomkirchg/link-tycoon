@@ -1,19 +1,16 @@
 import { advanceWeek, drinkCoffee, syncRank } from './state.js';
 import { resizeCanvas, renderScene } from './canvas.js';
-import {
-  createParticleSystem, spawnBurst, spawnFloatText, spawnSteam, triggerShake, updateParticles,
-} from './particles.js';
+import { createParticleSystem, spawnBurst, spawnFloatText, spawnSteam, triggerShake, updateParticles } from './particles.js';
 import { playClick, playType, playCash, playLevelUp, playVictoryFanfare, toggleMute } from './audio.js';
 import { initHud, updateHud, prependFeedPost, showToast } from './hud.js';
 import { initComposer, openComposer, openPostReader, closeComposer, closeReader, isModalOpen } from './composerUi.js';
 import { initNotebook, openNotebook, closeNotebook, isNotebookOpen } from './notebookUi.js';
 import { initShopUi, openShop, closeShop, isShopOpen } from './shopUi.js';
 import { initEventsUi, updateWeeklyTrend, maybeTriggerEvent, isEventOpen } from './eventsUi.js';
-import {
-  initVictoryUi, checkAchievements, openVictoryModal, openTrophiesModal, closeTrophies, isEndgameModalOpen,
-} from './victoryUi.js';
+import { initVictoryUi, checkAchievements, openVictoryModal, openTrophiesModal, closeTrophies, isEndgameModalOpen } from './victoryUi.js';
 import { loadGame, saveGame, clearSave, startNewGamePlus } from './storage.js';
-import { publishPost, tickViralWave } from './postController.js';
+import { finalizePost, tickViralWave } from './postController.js';
+import { startDraft, boostDraft, tickDraft } from './postDraft.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -21,14 +18,15 @@ const state = loadGame();
 const particles = createParticleSystem();
 let view = resizeCanvas(canvas);
 let elapsed = 0;
+let hudSyncTimer = 0;
 let lastTime = performance.now();
 
 if (!state.activeTrend) updateWeeklyTrend(state);
 
 function syncProgress(leveledRank) {
   if (leveledRank) {
-    triggerShake(particles, 10, 0.35);
-    spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 26);
+    triggerShake(particles, 10, 0.3);
+    spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 16);
     if (leveledRank.id === 7 && !state.victoryShown) {
       state.victoryShown = true;
       playVictoryFanfare();
@@ -45,9 +43,10 @@ function syncProgress(leveledRank) {
 }
 
 function handleOpenWrite() {
+  if (state.activeDraft) return showToast('Un post est déjà en cours de rédaction !', 'info');
   if (state.energy < 20) return showToast('Plus assez d’énergie ! Prends un café ou passe la semaine.', 'warn');
   playClick();
-  openComposer(state.rankIndex, state.activeTrend);
+  openComposer(state);
 }
 
 function handleCoffee() {
@@ -65,21 +64,22 @@ function handleNextWeek() {
   if (updateWeeklyTrend(state)) showToast(`Nouvelle tendance : ${state.activeTrend.label}`, 'info');
   spawnFloatText(particles, view.w * 0.5, view.h * 0.35, `Semaine ${state.week} !`, '#0f172a');
   syncProgress(leveled);
-  maybeTriggerEvent(state, (summary) => {
-    showToast(summary, 'good');
-    syncProgress(syncRank(state));
-  });
+  maybeTriggerEvent(state, (summary) => { showToast(summary, 'good'); syncProgress(syncRank(state)); });
 }
 
 function handleCanvasClick(e) {
   const rect = canvas.getBoundingClientRect();
   const x = e.clientX - rect.left;
   const y = e.clientY - rect.top;
-  state.typingTimer = 0.45;
+  state.typingTimer = 0.4;
+  if (state.activeDraft) {
+    if (!boostDraft(state, particles, view, x, y)) playType();
+    return;
+  }
   const gain = 1 + state.rankIndex * 2;
   state.followers += gain;
   playType();
-  spawnBurst(particles, x, y, ['💡', '👍'], 4);
+  spawnBurst(particles, x, y, ['💡', '👍'], 3);
   spawnFloatText(particles, x, y - 10, `+${gain} abonné${gain > 1 ? 's' : ''}`, '#2563eb');
   syncProgress(syncRank(state));
 }
@@ -89,9 +89,17 @@ function loop(now) {
   lastTime = now;
   elapsed += dt;
   if (state.typingTimer > 0) state.typingTimer = Math.max(0, state.typingTimer - dt);
+  if (state.activeDraft) {
+    tickDraft(state, particles, view, dt, (finished) => {
+      finalizePost(finished, state, particles, view, (r) => syncProgress(r));
+      syncProgress(null);
+    });
+    hudSyncTimer += dt;
+    if (hudSyncTimer >= 0.2) { hudSyncTimer = 0; updateHud(state); }
+  }
   tickViralWave(state, particles, view, dt);
   particles.steamTimer += dt;
-  if (particles.steamTimer >= 0.4) {
+  if (particles.steamTimer >= 0.45) {
     particles.steamTimer = 0;
     spawnSteam(particles, view.w * 0.5 + 99, view.h * 0.66 - 18);
   }
@@ -101,16 +109,17 @@ function loop(now) {
 }
 
 initComposer((cfg) => {
-  if (publishPost(cfg, state, particles, view, (r) => syncProgress(r))) syncProgress(null);
+  if (startDraft(cfg, state)) {
+    playClick();
+    showToast('✍️ Rédaction lancée ! Ton équipe contribue à la qualité…', 'info');
+    syncProgress(null);
+  }
 });
 initNotebook();
 initEventsUi();
-initVictoryUi(
-  () => showToast('Mode Infini activé ! Domine la galaxie CorpoNet 👑', 'good'),
-  () => startNewGamePlus(state)
-);
+initVictoryUi(() => showToast('Mode Infini activé ! Domine la galaxie CorpoNet 👑', 'good'), () => startNewGamePlus(state));
 initShopUi((name, tab) => {
-  spawnBurst(particles, view.w * 0.5, view.h * 0.5, tab === 'team' ? ['👥', '✨'] : ['💻', '💶'], 12);
+  spawnBurst(particles, view.w * 0.5, view.h * 0.5, tab === 'team' ? ['👥', '✨'] : ['💻', '💶'], 10);
   showToast(tab === 'team' ? `Recruté : ${name} !` : `Acheté : ${name} !`, 'good');
   syncProgress(null);
 });
@@ -121,7 +130,7 @@ initHud({
   onTrophies: () => openTrophiesModal(state),
   onCoffee: handleCoffee,
   onNextWeek: handleNextWeek,
-  onReset: () => { if (window.confirm('Recommencer depuis Étudiant Paumé ?')) { clearSave(); window.location.reload(); } },
+  onReset: () => { if (window.confirm('Recommencer depuis le début ?')) { clearSave(); window.location.reload(); } },
   onToggleMute: () => { toggleMute(); updateHud(state); },
 });
 

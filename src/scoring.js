@@ -4,15 +4,15 @@ function sliderAccuracy(actual, ideal) {
   const keys = ['emotion', 'buzzwords', 'cringe', 'emojis'];
   let diff = 0;
   for (const k of keys) diff += Math.abs((actual[k] || 0) - (ideal[k] || 50));
-  return Math.max(0, 1 - diff / 260);
+  return Math.max(0, 1 - diff / 240);
 }
 
 function getViralTier(score) {
-  if (score >= 90) return { id: 'legendary', label: '👑 POST LÉGENDAIRE', mult: 3.4 };
-  if (score >= 76) return { id: 'mega', label: '🚀 MÉGA-BUZZ', mult: 2.1 };
-  if (score >= 58) return { id: 'viral', label: '🔥 VIRAL', mult: 1.35 };
-  if (score >= 40) return { id: 'ok', label: '😐 TIÈDE', mult: 0.85 };
-  return { id: 'flop', label: '💀 FLOP GÊNANT', mult: 0.4 };
+  if (score >= 90) return { id: 'legendary', label: '👑 POST LÉGENDAIRE', mult: 4.8 };
+  if (score >= 76) return { id: 'mega', label: '🚀 MÉGA-BUZZ', mult: 2.7 };
+  if (score >= 58) return { id: 'viral', label: '🔥 VIRAL', mult: 1.4 };
+  if (score >= 40) return { id: 'ok', label: '😐 TIÈDE', mult: 0.52 };
+  return { id: 'flop', label: '💀 FLOP GÊNANT', mult: 0.16 };
 }
 
 function buildReviews(score) {
@@ -25,59 +25,73 @@ function buildReviews(score) {
   });
 }
 
-export function evaluatePost(config, state) {
+export function evaluatePost(config, state, draftMetrics = null) {
   const syn = TOPIC_SYNERGY[config.topicId] || TOPIC_SYNERGY.echec;
   let comboLabel = 'Correct';
   let comboCode = 'ok';
-  let base = 52;
+  let base = 42;
 
   if (syn.great.includes(config.styleId)) {
-    base = 72;
+    base = 64;
     comboLabel = 'Combo Génial 🔥';
     comboCode = 'great';
   } else if (syn.bad.includes(config.styleId)) {
-    base = 28;
+    base = 20;
     comboLabel = 'Flop de Style 😬';
     comboCode = 'bad';
   }
 
   const acc = sliderAccuracy(config.sliders, syn.ideal);
   const hookMatch = HOOK_STYLE_BONUS[config.hookId] === config.styleId;
-  const trendMatch = state.activeTrend && state.activeTrend.topicId === config.topicId;
+  const trendMatch = Boolean(state.activeTrend && state.activeTrend.topicId === config.topicId);
   const comboKey = `${config.topicId}__${config.styleId}`;
-  const isRepeat = state.lastComboKey === comboKey;
-  state.lastComboKey = comboKey;
-  const equipQuality = state.qualityBonus || 0;
-  const noise = (Math.random() - 0.5) * 8;
 
+  const recentCombos = state.recentCombos || [];
+  const recentTopics = state.recentTopics || [];
+  const comboRepeat = recentCombos.includes(comboKey);
+  const topicRepeat = recentTopics[0] === config.topicId;
+  state.recentCombos = [comboKey, ...recentCombos].slice(0, 3);
+  state.recentTopics = [config.topicId, ...recentTopics].slice(0, 2);
+
+  const qPts = draftMetrics?.qualityPts || 0;
+  const hPts = draftMetrics?.hypePts || 0;
+  const teamContrib = draftMetrics?.teamContrib || 0;
+  const draftQualityBonus = Math.min(20, Math.round(Math.sqrt(qPts) * 2.5));
+  const draftHypeMult = 1 + Math.min(0.65, Math.sqrt(hPts) * 0.085);
+
+  const equipQuality = Math.min(16, Math.round((state.qualityBonus || 0) * 0.65));
+  const noise = (Math.random() - 0.5) * 6;
   const rawScore =
-    base + acc * 24 + (hookMatch ? 8 : 0) + (trendMatch ? 9 : 0) + equipQuality - (isRepeat ? 18 : 0) + noise;
+    base + acc * 26 + (hookMatch ? 8 : 0) + (trendMatch ? 8 : 0) +
+    equipQuality + draftQualityBonus - (comboRepeat ? 18 : 0) - (topicRepeat ? 6 : 0) + noise;
   const score = Math.max(8, Math.min(100, Math.round(rawScore)));
   const viral = getViralTier(score);
 
+  state.algoStreak = score >= 65 ? Math.min(3, (state.algoStreak || 0) + 1) : score < 45 ? 0 : (state.algoStreak || 0);
+  const streakMult = 1 + state.algoStreak * 0.12;
+
   const reachMult =
-    Math.pow(state.reachMultiplier || 1, 0.7) * (1 + state.rankIndex * 0.6 + Math.sqrt(state.followers) * 0.018);
-  const baseReach = 18 * reachMult * viral.mult * (trendMatch ? 1.4 : 1);
-  const followersGain = Math.max(2, Math.round(baseReach * (0.85 + Math.random() * 0.3)));
-  const moneyRate = Math.pow(state.moneyMultiplier || 1, 0.75) * (0.42 + state.rankIndex * 0.16);
-  const moneyGain = Math.max(3, Math.round(followersGain * moneyRate));
-  const likes = Math.max(5, Math.round(followersGain * (2.2 + score / 40)));
+    Math.pow(state.reachMultiplier || 1, 0.7) * (1 + state.rankIndex * 0.62 + Math.sqrt(state.followers) * 0.018);
+  const baseReach = 20 * reachMult * viral.mult * draftHypeMult * streakMult * (trendMatch ? 1.45 : 1);
+  const followersGain = Math.max(1, Math.round(baseReach * (0.9 + Math.random() * 0.2)));
+  const moneyRate = Math.pow(state.moneyMultiplier || 1, 0.75) * (0.45 + state.rankIndex * 0.16);
+  const moneyGain = Math.max(2, Math.round(followersGain * moneyRate));
+  const likes = Math.max(3, Math.round(followersGain * (2.2 + score / 40)));
 
   recordDiscovery(state, config, comboCode, comboLabel, score, acc);
 
   return {
-    score,
-    comboCode,
-    comboLabel: isRepeat ? `${comboLabel} (Déjà vu 🔄)` : comboLabel,
-    hookMatch,
-    trendMatch,
-    viralLabel: viral.label,
-    viralId: viral.id,
+    score, comboCode,
+    comboLabel: comboRepeat ? `${comboLabel} (Fatigue Algo 🔄)` : comboLabel,
+    hookMatch, trendMatch,
+    viralLabel: viral.label, viralId: viral.id,
     sliderHint: acc >= 0.78 ? 'Dosage parfait 🎯' : acc >= 0.55 ? 'Dosage correct' : 'Dosage à ajuster',
+    draftQualityBonus,
+    draftHypePct: Math.round((draftHypeMult - 1) * 100),
+    teamContrib,
+    algoStreak: state.algoStreak,
     reviews: buildReviews(score),
-    followersGain,
-    moneyGain,
-    likes,
+    followersGain, moneyGain, likes,
   };
 }
 
@@ -87,17 +101,10 @@ function recordDiscovery(state, config, comboCode, comboLabel, score, acc) {
   const prev = state.discoveredCombos[key];
   if (!prev || score > prev.bestScore) {
     state.discoveredCombos[key] = {
-      key,
-      topicId: config.topicId,
-      styleId: config.styleId,
-      comboCode,
-      comboLabel,
-      bestScore: score,
-      bestSliders: { ...config.sliders },
-      goodSliders: acc >= 0.72,
+      key, topicId: config.topicId, styleId: config.styleId,
+      comboCode, comboLabel, bestScore: score,
+      bestSliders: { ...config.sliders }, goodSliders: acc >= 0.72,
     };
   }
-  if (!state.bestPostScore || score > state.bestPostScore) {
-    state.bestPostScore = score;
-  }
+  if (!state.bestPostScore || score > state.bestPostScore) state.bestPostScore = score;
 }

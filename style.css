@@ -198,7 +198,30 @@ button { font-family: inherit; }
 .btn-secondary { background: #e2e8f0; color: var(--ink); }
 .btn-secondary:hover { background: #cbd5e1; }
 .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.65; cursor: not-allowed; }
 .btn-primary small, .btn-secondary small { font-weight: 500; opacity: 0.8; font-size: 11px; }
+.hidden { display: none !important; }
+.combo-hint-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.btn-mini {
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 
 #toast-container {
   position: fixed;

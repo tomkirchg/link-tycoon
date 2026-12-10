@@ -8,8 +8,8 @@ export const ACHIEVEMENTS = [
   { id: 'combos_8', icon: '📓', title: 'Alchimiste du Buzz', desc: 'Découvrir 8 combinaisons', check: (s) => Object.keys(s.discoveredCombos || {}).length >= 8 },
   { id: 'team_3', icon: '🏢', title: 'Manager Agile', desc: 'Recruter 3 membres dans le bureau', check: (s) => (s.hiredTeam || []).length >= 3 },
   { id: 'rich_10k', icon: '💶', title: 'Scalable & Rentable', desc: 'Cumuler 10 000 € de trésorerie', check: (s) => s.money >= 10000 },
-  { id: 'ceo_rank', icon: '🚀', title: 'CEO Visionnaire', desc: 'Atteindre le rang CEO Visionnaire', check: (s) => s.rankIndex >= 5 },
-  { id: 'king', icon: '🌍', title: 'Roi du Monde', desc: 'Atteindre 1 000 000 abonnés', check: (s) => s.rankIndex >= 7 },
+  { id: 'ceo_rank', icon: '🚀', title: 'CEO Visionnaire', desc: 'Atteindre le rang CEO Visionnaire', hiddenTitle: 'Palier Mystère (Rang 6)', hiddenDesc: 'Atteindre le Rang 6', secret: true, check: (s) => s.rankIndex >= 5 },
+  { id: 'king', icon: '🌍', title: 'Roi du Monde', desc: 'Atteindre 1 000 000 abonnés', hiddenTitle: 'Palier Ultime (Rang 8)', hiddenDesc: 'Atteindre 1 000 000 abonnés', secret: true, check: (s) => s.rankIndex >= 7 },
 ];
 
 let victoryEl = null;
@@ -68,10 +68,12 @@ export function openTrophiesModal(state) {
     `Succès débloqués : ${unlocked.size} / ${ACHIEVEMENTS.length} · Prestige : ${state.prestigeLevel || 0} ⭐`;
   document.getElementById('trophies-list').innerHTML = ACHIEVEMENTS.map((a) => {
     const ok = unlocked.has(a.id);
+    const title = !ok && a.secret ? a.hiddenTitle : a.title;
+    const desc = !ok && a.secret ? a.hiddenDesc : a.desc;
     return `<div class="shop-item ${ok ? 'owned' : ''}">
       <div class="shop-info">
-        <strong>${ok ? a.icon : '🔒'} ${a.title}</strong>
-        <div class="muted">${a.desc}</div>
+        <strong>${ok ? a.icon : '🔒'} ${title}</strong>
+        <div class="muted">${desc}</div>
       </div>
       <span class="combo-badge ${ok ? 'tag-great' : 'tag-ok'}">${ok ? 'Débloqué' : 'En cours'}</span>
     </div>`;

@@ -36,7 +36,11 @@ export function createInitialState() {
     victoryShown: false,
     prestigeLevel: 0,
     viralWave: null,
+    activeDraft: null,
     activeTrend: null,
+    recentCombos: [],
+    recentTopics: [],
+    algoStreak: 0,
   };
 }
 

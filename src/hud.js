@@ -22,8 +22,9 @@ export function initHud(handlers) {
   els.trend = document.getElementById('trend-banner');
   els.feed = document.getElementById('feed-container');
   els.toasts = document.getElementById('toast-container');
+  els.writeBtn = document.getElementById('btn-write');
 
-  document.getElementById('btn-write').addEventListener('click', handlers.onWrite);
+  els.writeBtn.addEventListener('click', handlers.onWrite);
   document.getElementById('btn-shop').addEventListener('click', handlers.onShop);
   document.getElementById('btn-notebook').addEventListener('click', handlers.onNotebook);
   document.getElementById('btn-coffee').addEventListener('click', handlers.onCoffee);
@@ -37,7 +38,8 @@ export function updateHud(state) {
   const rank = getCurrentRank(state);
   const next = getNextRank(state);
 
-  els.rank.textContent = rank.title;
+  document.documentElement.style.setProperty('--accent', rank.accent);
+  els.rank.textContent = `Rang ${rank.id + 1} · ${rank.title}`;
   els.followers.textContent = formatNum(state.followers);
   els.money.textContent = `${formatNum(state.money)} €`;
   const pctEnergy = Math.round((state.energy / state.maxEnergy) * 100);
@@ -46,16 +48,25 @@ export function updateHud(state) {
   els.week.textContent = `S${state.week}`;
   els.muteBtn.textContent = isMuted() ? '🔇' : '🔊';
   if (state.activeTrend && els.trend) {
-    els.trend.textContent = `📈 Tendance (${state.activeTrend.weeksLeft} sem.) : ${state.activeTrend.label}`;
+    const streak = state.algoStreak > 0 ? ` · ⚡ Série ×${state.algoStreak}` : '';
+    els.trend.textContent = `📈 Tendance (${state.activeTrend.weeksLeft} sem.) : ${state.activeTrend.label}${streak}`;
+  }
+
+  if (els.writeBtn) {
+    const d = state.activeDraft;
+    els.writeBtn.disabled = Boolean(d);
+    els.writeBtn.innerHTML = d
+      ? `⏳ Rédaction… ${Math.round((d.elapsed / d.duration) * 100)}%`
+      : '✍️ Rédiger un Post <small>(Espace)</small>';
   }
 
   if (next) {
     const span = Math.max(1, next.minFollowers - rank.minFollowers);
     const prog = Math.min(100, Math.max(0, ((state.followers - rank.minFollowers) / span) * 100));
-    els.nextRank.textContent = `Prochain : ${next.title} (${formatNum(next.minFollowers)})`;
+    els.nextRank.textContent = `Prochain palier : Rang ${next.id + 1} (${formatNum(next.minFollowers)} 👥)`;
     els.rankBar.style.width = `${prog}%`;
   } else {
-    els.nextRank.textContent = '👑 Sommet atteint : Roi du Monde !';
+    els.nextRank.textContent = `👑 Sommet atteint : ${rank.title} !`;
     els.rankBar.style.width = '100%';
   }
 }
