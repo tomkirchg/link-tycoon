@@ -10,7 +10,7 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/state.js` : Gère l'état global du joueur (rang, abonnés, argent, énergie, semaine, historique) et les constantes de paliers. Exports : `RANKS`, `createInitialState`, `getCurrentRank`, `getNextRank`, `syncRank`, `advanceWeek`, `drinkCoffee`.
 - `src/canvas.js` : Dessine la scène procédurale du bureau évolutif et l'avatar animé sur le Canvas 2D. Exports : `resizeCanvas`, `renderScene`.
 - `src/particles.js` : Gère le système de particules visuelles (réactions, vapeur de café, texte flottant) et le screen shake. Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `triggerShake`, `spawnSteam`, `updateParticles`, `drawParticles`.
-- `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playViral`, `playCash`, `playLevelUp`, `toggleMute`, `isMuted`.
+- `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playViral`, `playCash`, `playLevelUp`, `playFlop`, `playAchievement`, `playVictoryFanfare`, `toggleMute`, `isMuted`.
 - `src/hud.js` : Synchronise le DOM du HUD supérieur, les toasts et le fil CorpoNet avec l'état du jeu. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`.
 - `src/data/postOptions.js` : Définit les sujets, accroches, styles éditoriaux et curseurs disponibles dans le studio. Exports : `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `SLIDER_BUDGET`.
 - `src/data/postBodies.js` : Stocke la bibliothèque de récits satiriques par sujet et les intros par style. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
@@ -27,4 +27,5 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichie
 - `src/officeDecor.js` : Dessine les 8 décors évolutifs de bureau (chambre CROUS → trône orbital) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.
 - `src/data/events.js` : Fournit la rotation des tendances hebdomadaires et les dilemmes satiriques aléatoires. Exports : `pickWeeklyTrend`, `RANDOM_EVENTS`.
 - `src/eventsUi.js` : Gère le changement de tendance et la modale interactive d'événements aléatoires. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
-- `src/storage.js` : Gère la sauvegarde automatique, le chargement et la réinitialisation via `localStorage`. Exports : `saveGame`, `loadGame`, `clearSave`.
+- `src/storage.js` : Gère la sauvegarde automatique, le chargement, la réinitialisation et la Nouvelle Partie+ via `localStorage`. Exports : `saveGame`, `loadGame`, `clearSave`, `startNewGamePlus`.
+- `src/victoryUi.js` : Gère les 8 succès de carrière, la modale Succès et la cérémonie de victoire Roi du Monde (Mode Infini / NG+). Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.

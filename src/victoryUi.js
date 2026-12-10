@@ -1,0 +1,91 @@
+import { formatNum } from './hud.js';
+import { playClick, playAchievement } from './audio.js';
+
+export const ACHIEVEMENTS = [
+  { id: 'first_post', icon: '✍️', title: 'Premier Bullshit', desc: 'Publier ton premier post CorpoNet', check: (s) => s.postsCount >= 1 },
+  { id: 'viral_90', icon: '👑', title: 'Plume Légendaire', desc: 'Obtenir un score ≥ 90/100', check: (s) => (s.bestPostScore || 0) >= 90 },
+  { id: 'flop_king', icon: '💀', title: 'Gênance Assumée', desc: 'Survivre à un flop (< 40/100)', check: (s) => (s.feed || []).some((p) => p.score > 0 && p.score < 40) },
+  { id: 'combos_8', icon: '📓', title: 'Alchimiste du Buzz', desc: 'Découvrir 8 combinaisons', check: (s) => Object.keys(s.discoveredCombos || {}).length >= 8 },
+  { id: 'team_3', icon: '🏢', title: 'Manager Agile', desc: 'Recruter 3 membres dans le bureau', check: (s) => (s.hiredTeam || []).length >= 3 },
+  { id: 'rich_10k', icon: '💶', title: 'Scalable & Rentable', desc: 'Cumuler 10 000 € de trésorerie', check: (s) => s.money >= 10000 },
+  { id: 'ceo_rank', icon: '🚀', title: 'CEO Visionnaire', desc: 'Atteindre le rang CEO Visionnaire', check: (s) => s.rankIndex >= 5 },
+  { id: 'king', icon: '🌍', title: 'Roi du Monde', desc: 'Atteindre 1 000 000 abonnés', check: (s) => s.rankIndex >= 7 },
+];
+
+let victoryEl = null;
+let trophiesEl = null;
+
+export function initVictoryUi(onEndless, onNewGamePlus) {
+  victoryEl = document.getElementById('victory-modal');
+  trophiesEl = document.getElementById('trophies-modal');
+  document.getElementById('btn-endless').addEventListener('click', () => {
+    playClick();
+    victoryEl.classList.add('hidden');
+    if (onEndless) onEndless();
+  });
+  document.getElementById('btn-ngplus').addEventListener('click', () => {
+    playClick();
+    victoryEl.classList.add('hidden');
+    if (onNewGamePlus) onNewGamePlus();
+  });
+  document.getElementById('btn-close-trophies').addEventListener('click', closeTrophies);
+}
+
+export function checkAchievements(state, onUnlock) {
+  if (!state.unlockedAchievements) state.unlockedAchievements = [];
+  const newly = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!state.unlockedAchievements.includes(a.id) && a.check(state)) {
+      state.unlockedAchievements.push(a.id);
+      newly.push(a);
+    }
+  }
+  if (newly.length > 0) {
+    playAchievement();
+    newly.forEach((a) => onUnlock && onUnlock(a));
+  }
+  return newly;
+}
+
+export function openVictoryModal(state) {
+  const combos = Object.keys(state.discoveredCombos || {}).length;
+  const achCount = (state.unlockedAchievements || []).length;
+  document.getElementById('victory-stats').innerHTML = `
+    <div class="stat-box"><span>📅 Semaines</span><strong>${state.week}</strong></div>
+    <div class="stat-box"><span>✍️ Posts publiés</span><strong>${state.postsCount}</strong></div>
+    <div class="stat-box"><span>🏆 Meilleur score</span><strong>${state.bestPostScore || 0}/100</strong></div>
+    <div class="stat-box"><span>📓 Combos trouvés</span><strong>${combos}/60</strong></div>
+    <div class="stat-box"><span>💶 Trésorerie</span><strong>${formatNum(state.money)} €</strong></div>
+    <div class="stat-box"><span>🏅 Succès</span><strong>${achCount}/${ACHIEVEMENTS.length}</strong></div>
+  `;
+  victoryEl.classList.remove('hidden');
+}
+
+export function openTrophiesModal(state) {
+  playClick();
+  const unlocked = new Set(state.unlockedAchievements || []);
+  document.getElementById('trophies-summary').textContent =
+    `Succès débloqués : ${unlocked.size} / ${ACHIEVEMENTS.length} · Prestige : ${state.prestigeLevel || 0} ⭐`;
+  document.getElementById('trophies-list').innerHTML = ACHIEVEMENTS.map((a) => {
+    const ok = unlocked.has(a.id);
+    return `<div class="shop-item ${ok ? 'owned' : ''}">
+      <div class="shop-info">
+        <strong>${ok ? a.icon : '🔒'} ${a.title}</strong>
+        <div class="muted">${a.desc}</div>
+      </div>
+      <span class="combo-badge ${ok ? 'tag-great' : 'tag-ok'}">${ok ? 'Débloqué' : 'En cours'}</span>
+    </div>`;
+  }).join('');
+  trophiesEl.classList.remove('hidden');
+}
+
+export function closeTrophies() {
+  if (trophiesEl) trophiesEl.classList.add('hidden');
+}
+
+export function isEndgameModalOpen() {
+  return (
+    Boolean(victoryEl && !victoryEl.classList.contains('hidden')) ||
+    Boolean(trophiesEl && !trophiesEl.classList.contains('hidden'))
+  );
+}

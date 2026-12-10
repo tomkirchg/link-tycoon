@@ -3,13 +3,16 @@ import { resizeCanvas, renderScene } from './canvas.js';
 import {
   createParticleSystem, spawnBurst, spawnFloatText, spawnSteam, triggerShake, updateParticles,
 } from './particles.js';
-import { playClick, playType, playCash, playLevelUp, toggleMute } from './audio.js';
+import { playClick, playType, playCash, playLevelUp, playVictoryFanfare, toggleMute } from './audio.js';
 import { initHud, updateHud, prependFeedPost, showToast } from './hud.js';
 import { initComposer, openComposer, openPostReader, closeComposer, closeReader, isModalOpen } from './composerUi.js';
 import { initNotebook, openNotebook, closeNotebook, isNotebookOpen } from './notebookUi.js';
 import { initShopUi, openShop, closeShop, isShopOpen } from './shopUi.js';
 import { initEventsUi, updateWeeklyTrend, maybeTriggerEvent, isEventOpen } from './eventsUi.js';
-import { loadGame, saveGame, clearSave } from './storage.js';
+import {
+  initVictoryUi, checkAchievements, openVictoryModal, openTrophiesModal, closeTrophies, isEndgameModalOpen,
+} from './victoryUi.js';
+import { loadGame, saveGame, clearSave, startNewGamePlus } from './storage.js';
 import { publishPost, tickViralWave } from './postController.js';
 
 const canvas = document.getElementById('gameCanvas');
@@ -22,12 +25,23 @@ let lastTime = performance.now();
 
 if (!state.activeTrend) updateWeeklyTrend(state);
 
-function handleLevelUp(newRank) {
-  if (!newRank) return;
-  playLevelUp();
-  triggerShake(particles, 10, 0.35);
-  spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 24);
-  showToast(`Promotion : ${newRank.title} !`, 'good');
+function syncProgress(leveledRank) {
+  if (leveledRank) {
+    triggerShake(particles, 10, 0.35);
+    spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['👑', '🚀', '✨', '💶'], 26);
+    if (leveledRank.id === 7 && !state.victoryShown) {
+      state.victoryShown = true;
+      playVictoryFanfare();
+      checkAchievements(state, (a) => showToast(`🏆 Succès : ${a.title}`, 'good'));
+      openVictoryModal(state);
+    } else {
+      playLevelUp();
+      showToast(`Promotion : ${leveledRank.title} !`, 'good');
+    }
+  }
+  checkAchievements(state, (a) => showToast(`🏆 Succès : ${a.title}`, 'good'));
+  saveGame(state);
+  updateHud(state);
 }
 
 function handleOpenWrite() {
@@ -42,8 +56,7 @@ function handleCoffee() {
   playCash();
   spawnFloatText(particles, view.w * 0.5 + 95, view.h * 0.6, '+35% ⚡', '#16a34a');
   showToast(res.cost > 0 ? `Espresso bu (-${res.cost} €)` : 'Café soluble gratuit !', 'good');
-  saveGame(state);
-  updateHud(state);
+  syncProgress(null);
 }
 
 function handleNextWeek() {
@@ -51,21 +64,11 @@ function handleNextWeek() {
   const leveled = advanceWeek(state);
   if (updateWeeklyTrend(state)) showToast(`Nouvelle tendance : ${state.activeTrend.label}`, 'info');
   spawnFloatText(particles, view.w * 0.5, view.h * 0.35, `Semaine ${state.week} !`, '#0f172a');
-  handleLevelUp(leveled);
+  syncProgress(leveled);
   maybeTriggerEvent(state, (summary) => {
     showToast(summary, 'good');
-    handleLevelUp(syncRank(state));
-    saveGame(state);
-    updateHud(state);
+    syncProgress(syncRank(state));
   });
-  saveGame(state);
-  updateHud(state);
-}
-
-function handleReset() {
-  if (!window.confirm('Recommencer une nouvelle carrière depuis Étudiant Paumé ?')) return;
-  clearSave();
-  window.location.reload();
 }
 
 function handleCanvasClick(e) {
@@ -78,9 +81,7 @@ function handleCanvasClick(e) {
   playType();
   spawnBurst(particles, x, y, ['💡', '👍'], 4);
   spawnFloatText(particles, x, y - 10, `+${gain} abonné${gain > 1 ? 's' : ''}`, '#2563eb');
-  handleLevelUp(syncRank(state));
-  saveGame(state);
-  updateHud(state);
+  syncProgress(syncRank(state));
 }
 
 function loop(now) {
@@ -100,37 +101,36 @@ function loop(now) {
 }
 
 initComposer((cfg) => {
-  if (publishPost(cfg, state, particles, view, handleLevelUp)) {
-    saveGame(state);
-    updateHud(state);
-  }
+  if (publishPost(cfg, state, particles, view, (r) => syncProgress(r))) syncProgress(null);
 });
 initNotebook();
 initEventsUi();
+initVictoryUi(
+  () => showToast('Mode Infini activé ! Domine la galaxie CorpoNet 👑', 'good'),
+  () => startNewGamePlus(state)
+);
 initShopUi((name, tab) => {
   spawnBurst(particles, view.w * 0.5, view.h * 0.5, tab === 'team' ? ['👥', '✨'] : ['💻', '💶'], 12);
   showToast(tab === 'team' ? `Recruté : ${name} !` : `Acheté : ${name} !`, 'good');
-  saveGame(state);
-  updateHud(state);
+  syncProgress(null);
 });
 initHud({
   onWrite: handleOpenWrite,
   onShop: () => openShop(state),
   onNotebook: () => openNotebook(state),
+  onTrophies: () => openTrophiesModal(state),
   onCoffee: handleCoffee,
   onNextWeek: handleNextWeek,
-  onReset: handleReset,
+  onReset: () => { if (window.confirm('Recommencer depuis Étudiant Paumé ?')) { clearSave(); window.location.reload(); } },
   onToggleMute: () => { toggleMute(); updateHud(state); },
 });
 
-// Restore saved feed posts in chronological order
 [...(state.feed || [])].reverse().forEach((post) => prependFeedPost(post, openPostReader));
-
 canvas.addEventListener('click', handleCanvasClick);
 window.addEventListener('keydown', (e) => {
   if (isEventOpen()) return;
-  if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); closeShop(); return; }
-  if (isModalOpen() || isNotebookOpen() || isShopOpen()) return;
+  if (e.key === 'Escape') { closeComposer(); closeReader(); closeNotebook(); closeShop(); closeTrophies(); return; }
+  if (isModalOpen() || isNotebookOpen() || isShopOpen() || isEndgameModalOpen()) return;
   if (e.code === 'Space') { e.preventDefault(); handleOpenWrite(); }
   else if (e.key === 'c' || e.key === 'C') handleCoffee();
   else if (e.key === 'm' || e.key === 'M') { toggleMute(); updateHud(state); }

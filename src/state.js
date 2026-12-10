@@ -31,7 +31,10 @@ export function createInitialState() {
     ownedUpgrades: [],
     hiredTeam: [],
     discoveredCombos: {},
+    unlockedAchievements: [],
     bestPostScore: 0,
+    victoryShown: false,
+    prestigeLevel: 0,
     viralWave: null,
     activeTrend: null,
   };

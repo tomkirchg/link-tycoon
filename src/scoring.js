@@ -55,10 +55,11 @@ export function evaluatePost(config, state) {
   const score = Math.max(8, Math.min(100, Math.round(rawScore)));
   const viral = getViralTier(score);
 
-  const reachMult = (state.reachMultiplier || 1) * (1 + state.rankIndex * 0.9 + Math.sqrt(state.followers) * 0.045);
-  const baseReach = 24 * reachMult * viral.mult * (trendMatch ? 1.45 : 1);
+  const reachMult =
+    Math.pow(state.reachMultiplier || 1, 0.7) * (1 + state.rankIndex * 0.6 + Math.sqrt(state.followers) * 0.018);
+  const baseReach = 18 * reachMult * viral.mult * (trendMatch ? 1.4 : 1);
   const followersGain = Math.max(2, Math.round(baseReach * (0.85 + Math.random() * 0.3)));
-  const moneyRate = (state.moneyMultiplier || 1) * (0.45 + state.rankIndex * 0.22);
+  const moneyRate = Math.pow(state.moneyMultiplier || 1, 0.75) * (0.42 + state.rankIndex * 0.16);
   const moneyGain = Math.max(3, Math.round(followersGain * moneyRate));
   const likes = Math.max(5, Math.round(followersGain * (2.2 + score / 40)));
 

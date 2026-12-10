@@ -363,6 +363,11 @@ button { font-family: inherit; }
 .event-text { font-size: 14px; line-height: 1.5; color: var(--ink); }
 .event-choices { display: flex; flex-direction: column; gap: 10px; }
 .event-choice-btn { text-align: left; padding: 12px 14px; font-size: 13px; line-height: 1.35; }
+.victory-card { text-align: center; border: 2px solid var(--gold); }
+.victory-crown { font-size: 52px; line-height: 1; }
+.victory-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.stat-box strong { font-size: 16px; color: var(--accent); }
 
 @media (max-width: 820px) {
   #stage { grid-template-columns: 1fr; grid-template-rows: 1fr 200px; }

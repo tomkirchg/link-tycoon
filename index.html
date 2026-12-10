@@ -38,6 +38,7 @@
     </div>
 
     <div class="hud-controls">
+      <button id="btn-trophies" class="icon-btn" title="Succès & Carrière">🏆</button>
       <button id="btn-reset" class="icon-btn" title="Nouvelle partie">🔄</button>
       <button id="btn-mute" class="icon-btn" title="Son (M)">🔊</button>
     </div>
@@ -160,6 +161,30 @@
       </div>
       <p id="event-text" class="event-text"></p>
       <div id="event-choices" class="event-choices"></div>
+    </div>
+  </div>
+
+  <div id="victory-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card victory-card">
+      <div class="victory-crown">👑</div>
+      <h2>ROI DU MONDE SUR CORPONET !</h2>
+      <p class="event-text">Parti d’une chambre CROUS avec 0 abonné, tu règnes désormais sur 1 million d’âmes alignées depuis ton Trône Orbital. Chaque phrase que tu postes devient une loi universelle du B2B.</p>
+      <div id="victory-stats" class="victory-stats"></div>
+      <div class="modal-actions" style="justify-content:center">
+        <button id="btn-endless" class="btn-secondary">♾️ Mode Infini</button>
+        <button id="btn-ngplus" class="btn-primary">⭐ Nouvelle Partie+ (Bonus Prestige)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trophies-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🏆 Succès & Carrière</h2>
+        <button id="btn-close-trophies" class="icon-btn" title="Fermer">✕</button>
+      </div>
+      <div id="trophies-summary" class="muted" style="font-weight:700"></div>
+      <div id="trophies-list" class="shop-list"></div>
     </div>
   </div>
 

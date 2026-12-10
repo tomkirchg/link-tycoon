@@ -22,6 +22,6 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
   - Ajouter les tendances hebdomadaires de l'algorithme, les événements/dilemmes satiriques (bad buzz, podcast, partenariat douteux) et la gestion d'énergie/café.
   - Intégrer la sauvegarde/chargement `localStorage` et calibrer la courbe de progression pour ~1 heure de jeu.
 
-- [ ] **Étape 6 : Fin de Partie "Roi du Monde", Polish & Audit Final**
+- [x] **Étape 6 : Fin de Partie "Roi du Monde", Polish & Audit Final**
   - Implémenter l'écran de victoire "Roi du Monde", le bilan de carrière, les succès et le mode Infini.
   - Peaufiner le game feel (audio, animations, équilibrage) et vérifier l'absence totale d'erreurs console.

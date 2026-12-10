@@ -28,6 +28,7 @@ export function initHud(handlers) {
   document.getElementById('btn-notebook').addEventListener('click', handlers.onNotebook);
   document.getElementById('btn-coffee').addEventListener('click', handlers.onCoffee);
   document.getElementById('btn-week').addEventListener('click', handlers.onNextWeek);
+  document.getElementById('btn-trophies').addEventListener('click', handlers.onTrophies);
   document.getElementById('btn-reset').addEventListener('click', handlers.onReset);
   els.muteBtn.addEventListener('click', handlers.onToggleMute);
 }

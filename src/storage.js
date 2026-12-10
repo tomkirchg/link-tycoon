@@ -33,3 +33,13 @@ export function clearSave() {
     // Ignore
   }
 }
+
+export function startNewGamePlus(state) {
+  const fresh = createInitialState();
+  fresh.prestigeLevel = (state.prestigeLevel || 0) + 1;
+  fresh.discoveredCombos = { ...(state.discoveredCombos || {}) };
+  fresh.unlockedAchievements = [...(state.unlockedAchievements || [])];
+  recalcBonuses(fresh);
+  saveGame(fresh);
+  window.location.reload();
+}

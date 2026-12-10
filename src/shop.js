@@ -1,8 +1,8 @@
 import { UPGRADES, TEAM_MEMBERS } from './data/shopItems.js';
 
 export function recalcBonuses(state) {
-  let quality = 0;
-  let reach = 1;
+  let quality = (state.prestigeLevel || 0) * 10;
+  let reach = 1 + (state.prestigeLevel || 0) * 0.5;
   let moneyMult = 1;
   let maxEnergy = 100;
   let coffeeCost = 5;

@@ -58,6 +58,16 @@ export function playFlop() {
   tone(175, 0.24, 'sawtooth', 0.06, 120, 0.14);
 }
 
+export function playAchievement() {
+  tone(783.99, 0.09, 'sine', 0.08, 1046.5, 0);
+  tone(1046.5, 0.16, 'triangle', 0.09, 1318.5, 0.08);
+}
+
+export function playVictoryFanfare() {
+  const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+  melody.forEach((n, i) => tone(n, 0.2, 'triangle', 0.1, n * 1.01, i * 0.11));
+}
+
 export function toggleMute() {
   muted = !muted;
   return muted;
