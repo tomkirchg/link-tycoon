@@ -1,5 +1,6 @@
 import { formatNum } from './hud.js';
 import { playClick, playAchievement } from './audio.js';
+import { TOPICS, STYLES } from './data/postOptions.js';
 
 export const ACHIEVEMENTS = [
   { id: 'first_post', icon: '✍️', title: 'Premier Bullshit', desc: 'Publier ton premier post CorpoNet', check: (s) => s.postsCount >= 1 },
@@ -54,7 +55,7 @@ export function openVictoryModal(state) {
     <div class="stat-box"><span>📅 Semaines</span><strong>${state.week}</strong></div>
     <div class="stat-box"><span>✍️ Posts publiés</span><strong>${state.postsCount}</strong></div>
     <div class="stat-box"><span>🏆 Meilleur score</span><strong>${state.bestPostScore || 0}/100</strong></div>
-    <div class="stat-box"><span>📓 Combos trouvés</span><strong>${combos}/60</strong></div>
+    <div class="stat-box"><span>📓 Combos trouvés</span><strong>${combos}/${TOPICS.length * STYLES.length}</strong></div>
     <div class="stat-box"><span>💶 Trésorerie</span><strong>${formatNum(state.money)} €</strong></div>
     <div class="stat-box"><span>🏅 Succès</span><strong>${achCount}/${ACHIEVEMENTS.length}</strong></div>
   `;

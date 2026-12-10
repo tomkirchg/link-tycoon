@@ -5,9 +5,15 @@ export const TOPIC_SYNERGY = {
   recrutement: { great: ['story', 'humble'], bad: ['provoc'], ideal: { emotion: 75, buzzwords: 40, cringe: 50, emojis: 35 } },
   bebe: { great: ['story', 'ai_gen'], bad: ['corpo'], ideal: { emotion: 65, buzzwords: 45, cringe: 35, emojis: 55 } },
   teletravail: { great: ['provoc', 'corpo'], bad: ['humble'], ideal: { emotion: 25, buzzwords: 65, cringe: 50, emojis: 60 } },
+  marathon: { great: ['story', 'humble'], bad: ['ai_gen'], ideal: { emotion: 60, buzzwords: 45, cringe: 70, emojis: 45 } },
+  boulanger: { great: ['story', 'humble'], bad: ['corpo'], ideal: { emotion: 80, buzzwords: 30, cringe: 45, emojis: 45 } },
   demission: { great: ['story', 'provoc'], bad: ['ai_gen'], ideal: { emotion: 60, buzzwords: 30, cringe: 70, emojis: 40 } },
+  mariage: { great: ['story', 'listicle'], bad: ['corpo'], ideal: { emotion: 65, buzzwords: 50, cringe: 55, emojis: 50 } },
   licenciement: { great: ['corpo', 'humble'], bad: ['listicle'], ideal: { emotion: 65, buzzwords: 65, cringe: 50, emojis: 20 } },
+  burnout: { great: ['humble', 'story'], bad: ['provoc'], ideal: { emotion: 80, buzzwords: 35, cringe: 40, emojis: 45 } },
+  freelance: { great: ['provoc', 'listicle'], bad: ['humble'], ideal: { emotion: 20, buzzwords: 55, cringe: 75, emojis: 55 } },
   avion: { great: ['humble', 'provoc'], bad: ['listicle'], ideal: { emotion: 20, buzzwords: 45, cringe: 90, emojis: 45 } },
+  bali: { great: ['humble', 'ai_gen'], bad: ['corpo'], ideal: { emotion: 35, buzzwords: 45, cringe: 80, emojis: 75 } },
   million: { great: ['listicle', 'ai_gen'], bad: ['humble'], ideal: { emotion: 15, buzzwords: 55, cringe: 60, emojis: 70 } },
 };
 
@@ -20,6 +26,14 @@ export const HOOK_STYLE_BONUS = {
   ai_intro: 'ai_gen',
   metro: 'story',
   quit: 'story',
+  b2b_learn: 'listicle',
+  fire_best: 'story',
+  school_lie: 'provoc',
+  hesitate: 'humble',
+  error_100: 'listicle',
+  elevator: 'corpo',
+  enemies: 'provoc',
+  no_client: 'humble',
 };
 
 export const JUDGES = [
