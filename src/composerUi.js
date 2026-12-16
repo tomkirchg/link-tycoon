@@ -1,103 +1,145 @@
-import { TOPICS, HOOKS, STYLES } from './data/postOptions.js';
-import { playClick } from './audio.js';
+import { TOPICS, HOOKS, STYLES, POST_FORMATS } from './data/postOptions.js';
+import * as audio from './audio.js';
+import { bindBackdropClose, setModalOpen } from './uiJuice.js';
+import { openPostReader, closeReader, isReaderOpen } from './juryRevealUi.js';
 
-let modalEl = null;
-let readerEl = null;
-let onPublishCb = null;
-let stateRef = null;
+export { openPostReader, closeReader };
 
-function updateComboInsight() {
-  const hintEl = document.getElementById('composer-combo-hint');
-  if (!hintEl || !stateRef) return;
-  const key = `${document.getElementById('sel-topic').value}__${document.getElementById('sel-style').value}`;
-  const rec = (stateRef.discoveredCombos || {})[key];
-  const recent = (stateRef.recentCombos || []).includes(key);
-  if (rec) {
-    hintEl.textContent = `📓 Connu : ${rec.comboLabel} (Record ${rec.bestScore}/100)${recent ? ' · ⚠️ Fatigue Algo' : ''}`;
-  } else {
-    hintEl.textContent = '🧪 Combinaison inédite — tu ajusteras le dosage en 3 étapes !';
+let modalEl = null, onPublishCb = null, stateRef = null;
+const sel = { formatId: 'standard', topicId: TOPICS[0].id, styleId: STYLES[0].id, hookId: HOOKS[0].id };
+
+function topicBestDot(topicId, discovered) {
+  let best = '';
+  for (const s of STYLES) {
+    const c = discovered[`${topicId}__${s.id}`]?.comboCode;
+    if (c === 'great') return 'great';
+    if (c && (!best || c === 'ok')) best = c;
   }
+  return best;
 }
 
-function pickUndiscoveredCombo(state) {
-  playClick();
-  const avail = TOPICS.filter((t) => t.minRank <= state.rankIndex);
-  const discovered = state.discoveredCombos || {};
-  const recent = new Set(state.recentCombos || []);
+function isHookKnown(hookId, styleId) {
+  const dh = stateRef?.discoveredHooks;
+  if (!dh) return false;
+  if (Array.isArray(dh)) return dh.includes(hookId) || dh.includes(`${hookId}__${styleId}`);
+  const val = dh[hookId];
+  return val === true || val === styleId || Boolean(dh[`${hookId}__${styleId}`]);
+}
+
+function buildGrids() {
+  const disc = stateRef.discoveredCombos || {}, trendId = stateRef.activeTrend?.topicId;
+  document.getElementById('composer-formats').innerHTML = POST_FORMATS.map((f) => {
+    const locked = stateRef.rankIndex < f.minRank, disabled = locked || stateRef.energy < f.energyCost;
+    return `<button type="button" class="format-card" data-format="${f.id}" title="${f.desc}" ${disabled ? 'disabled' : ''}><strong>${f.icon} ${f.label}</strong><span class="format-meta">${locked ? `🔒 Rang ${f.minRank + 1}` : `${f.energyCost}⚡ · ×${f.followersMult} portée`}</span></button>`;
+  }).join('');
+  document.getElementById('composer-topics').innerHTML = TOPICS.map((t) => {
+    const locked = t.minRank > stateRef.rankIndex, dot = topicBestDot(t.id, disc), isTrend = trendId === t.id;
+    return `<button type="button" class="topic-chip ${isTrend ? 'is-trend' : ''}" data-topic="${t.id}" ${locked ? 'disabled' : ''}>${dot ? `<span class="disc-dot ${dot}"></span>` : ''}${t.icon} ${t.label}${isTrend ? ' 🔥' : ''}${locked ? ` 🔒R${t.minRank + 1}` : ''}</button>`;
+  }).join('');
+  document.getElementById('composer-styles').innerHTML = STYLES.map((s) =>
+    `<button type="button" class="style-card" data-style="${s.id}"><span>${s.icon} ${s.label}</span><span class="disc-dot hidden" data-style-dot="${s.id}"></span></button>`
+  ).join('');
+  document.getElementById('composer-hooks').innerHTML = HOOKS.map((h) =>
+    `<button type="button" class="hook-chip" data-hook="${h.id}">${h.label}<span class="hook-spark" data-hook-spark="${h.id}"></span></button>`
+  ).join('');
+}
+
+function syncSelection() {
+  if (!stateRef) return;
+  const disc = stateRef.discoveredCombos || {}, trendId = stateRef.activeTrend?.topicId;
+  const validFmt = POST_FORMATS.find((f) => f.id === sel.formatId && stateRef.rankIndex >= f.minRank && stateRef.energy >= f.energyCost);
+  if (!validFmt) sel.formatId = (POST_FORMATS.find((f) => stateRef.rankIndex >= f.minRank && stateRef.energy >= f.energyCost) || POST_FORMATS[0]).id;
+
+  modalEl.querySelectorAll('[data-format]').forEach((b) => b.classList.toggle('selected', b.dataset.format === sel.formatId));
+  modalEl.querySelectorAll('[data-topic]').forEach((b) => b.classList.toggle('selected', b.dataset.topic === sel.topicId));
+  modalEl.querySelectorAll('[data-style]').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.style === sel.styleId);
+    const dot = b.querySelector('[data-style-dot]'), rec = disc[`${sel.topicId}__${b.dataset.style}`];
+    if (dot) dot.className = rec ? `disc-dot ${rec.comboCode}` : 'disc-dot hidden';
+  });
+  modalEl.querySelectorAll('[data-hook]').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.hook === sel.hookId);
+    const sp = b.querySelector('[data-hook-spark]');
+    if (sp) sp.textContent = isHookKnown(b.dataset.hook, sel.styleId) ? ' ✨' : '';
+  });
+
+  const ctxBar = document.getElementById('composer-context-bar'), c = stateRef.activeContract, cl = stateRef.activeClash, p = stateRef.activePatch, mod = stateRef.nextPostMod;
+  const cSliderOnly = Boolean(c && c.maxCringe && !c.reqStyle && !c.reqTopic);
+  const cOk = c ? (!c.reqStyle || c.reqStyle === sel.styleId) && (!c.reqTopic || c.reqTopic === sel.topicId) : false;
+  const cBadge = cSliderOnly ? `🎛️ Égo ≤ ${c.maxCringe}% en étape 2` : (cOk ? '✅ Compatible' : '⚠️ Hors contrat');
+  const clOk = !cl || (cl.id !== 'chloe_latte' || sel.styleId !== 'listicle') && (cl.id !== 'kevin_scale' || sel.styleId !== 'ai_gen') && (cl.id !== 'vicomte_dubai' || sel.formatId === 'thread');
+  const ctxParts = [
+    cl && `<span class="status-chip ${clOk ? 'chip-good' : 'chip-warn'}">⚔️ Clash ${cl.name} · ${cl.twistLabel || `Score ≥ ${cl.targetScore}`} · ${clOk ? '✅' : '⚠️'}</span>`,
+    c && `<span class="status-chip ${cSliderOnly ? 'chip-new' : cOk ? 'chip-good' : 'chip-warn'}">🤝 ${c.sponsor} (${c.requirementText}) · ${cBadge}</span>`,
+    mod && `<span class="status-chip chip-new">⚡ Bonus actif : ${mod.label}</span>`,
+    p && `<span class="status-chip chip-patch">📡 ${p.name || p.label} <span class="patch-buff">▲ ${p.buffText}</span> <span class="patch-nerf">▼ ${p.nerfText}</span></span>`,
+  ].filter(Boolean);
+  if (ctxBar) { ctxBar.classList.toggle('hidden', !ctxParts.length); ctxBar.innerHTML = ctxParts.join(''); }
+
+  const key = `${sel.topicId}__${sel.styleId}`, rec = disc[key], recent = (stateRef.recentCombos || []).includes(key);
+  const hook = HOOKS.find((h) => h.id === sel.hookId) || HOOKS[0], style = STYLES.find((s) => s.id === sel.styleId) || STYLES[0];
+  const fmt = POST_FORMATS.find((f) => f.id === sel.formatId) || POST_FORMATS[1];
+  const chips = [
+    !rec ? '<span class="status-chip chip-new">✨ Combo inédit — ajuste les curseurs</span>' : `<span class="status-chip ${rec.comboCode === 'great' ? 'chip-good' : rec.comboCode === 'bad' ? 'chip-warn' : 'chip-new'}">📓 ${rec.comboLabel} · Record ${rec.bestScore}/100</span>`,
+    trendId === sel.topicId && '<span class="status-chip chip-trend">🔥 Tendance +45% · +5 score</span>',
+    recent && !fmt.fatigueImmune && '<span class="status-chip chip-warn">⚠️ Fatigue Algo</span>',
+  ].filter(Boolean);
+
+  document.getElementById('composer-preview').innerHTML = `<div class="preview-quote">« ${hook.text} »</div><div class="preview-meta">${fmt.icon} ${fmt.label} · ${fmt.desc} · ${style.icon} ${style.label}</div><div class="preview-chips">${chips.join('')}</div>`;
+  const hasFresh = TOPICS.some((t) => t.minRank <= stateRef.rankIndex && STYLES.some((s) => !disc[`${t.id}__${s.id}`]));
+  const randBtn = document.getElementById('btn-random-post'), pubBtn = document.getElementById('btn-publish-post');
+  if (randBtn) randBtn.textContent = hasFresh ? '🎲 Auto-combo inédit' : '🎲 Combo frais';
+  pubBtn.innerHTML = `✍️ Lancer ${fmt.label} <span class="cta-cost">-${fmt.energyCost}⚡</span>`;
+  pubBtn.disabled = stateRef.energy < fmt.energyCost;
+}
+
+function pickUndiscoveredCombo() {
+  audio.playClick?.();
+  const avail = TOPICS.filter((t) => t.minRank <= stateRef.rankIndex);
+  const disc = stateRef.discoveredCombos || {}, recent = new Set(stateRef.recentCombos || []);
   const all = avail.flatMap((t) => STYLES.map((s) => ({ t: t.id, s: s.id })));
-  const fresh = all.filter((p) => !discovered[`${p.t}__${p.s}`]);
+  const fresh = all.filter((p) => !disc[`${p.t}__${p.s}`]);
   const pool = fresh.length ? fresh : all.filter((p) => !recent.has(`${p.t}__${p.s}`));
   const pick = pool[Math.floor(Math.random() * pool.length)] || all[0];
-  document.getElementById('sel-topic').value = pick.t;
-  document.getElementById('sel-style').value = pick.s;
-  updateComboInsight();
+  sel.topicId = pick.t; sel.styleId = pick.s;
+  syncSelection();
 }
 
 export function initComposer(onPublish) {
   onPublishCb = onPublish;
   modalEl = document.getElementById('composer-modal');
-  readerEl = document.getElementById('reader-modal');
-  document.getElementById('sel-hook').innerHTML = HOOKS.map((h) => `<option value="${h.id}">${h.label}</option>`).join('');
-  document.getElementById('sel-style').innerHTML = STYLES.map((s) => `<option value="${s.id}">${s.icon} ${s.label}</option>`).join('');
-  document.getElementById('sel-topic').addEventListener('change', updateComboInsight);
-  document.getElementById('sel-style').addEventListener('change', updateComboInsight);
   document.getElementById('btn-close-composer').addEventListener('click', closeComposer);
-  document.getElementById('btn-close-reader').addEventListener('click', closeReader);
+  bindBackdropClose(modalEl, closeComposer);
+  modalEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.format) { sel.formatId = b.dataset.format; audio.playClick?.(); syncSelection(); }
+    else if (b.dataset.topic) { sel.topicId = b.dataset.topic; audio.playClick?.(); syncSelection(); }
+    else if (b.dataset.style) { sel.styleId = b.dataset.style; audio.playClick?.(); syncSelection(); }
+    else if (b.dataset.hook) { sel.hookId = b.dataset.hook; audio.playClick?.(); syncSelection(); }
+  });
+  document.getElementById('btn-shuffle-hook').addEventListener('click', () => { audio.playClick?.(); sel.hookId = HOOKS[Math.floor(Math.random() * HOOKS.length)].id; syncSelection(); });
+  document.getElementById('btn-random-post').addEventListener('click', pickUndiscoveredCombo);
   document.getElementById('btn-publish-post').addEventListener('click', () => {
-    const cfg = {
-      topicId: document.getElementById('sel-topic').value,
-      hookId: document.getElementById('sel-hook').value,
-      styleId: document.getElementById('sel-style').value,
-    };
+    const cfg = { topicId: sel.topicId, hookId: sel.hookId, styleId: sel.styleId, formatId: sel.formatId };
     closeComposer();
     if (onPublishCb) onPublishCb(cfg);
   });
 }
 
-export function openComposer(state) {
+export function openComposer(state, prefill = null) {
   stateRef = state;
-  const topicSel = document.getElementById('sel-topic');
-  const prev = topicSel.value;
-  topicSel.innerHTML = TOPICS.map((t) => {
-    const locked = t.minRank > state.rankIndex;
-    const isTrend = state.activeTrend && state.activeTrend.topicId === t.id;
-    return `<option value="${t.id}" ${locked ? 'disabled' : ''}>${t.icon} ${t.label}${isTrend ? ' 📈' : ''}${locked ? ` (Rang ${t.minRank + 1})` : ''}</option>`;
-  }).join('');
-  if (prev && !topicSel.querySelector(`option[value="${prev}"]`)?.disabled) topicSel.value = prev;
+  if (prefill?.topicId) sel.topicId = prefill.topicId;
+  if (prefill?.styleId) sel.styleId = prefill.styleId;
+  if (prefill?.formatId) sel.formatId = prefill.formatId;
+  const topicObj = TOPICS.find((t) => t.id === sel.topicId);
+  if (!topicObj || topicObj.minRank > state.rankIndex) sel.topicId = TOPICS[0].id;
   const hintEl = document.getElementById('composer-trend-hint');
-  if (hintEl && state.activeTrend) {
-    hintEl.textContent = `📈 Tendance CorpoNet : ${state.activeTrend.label} (+45% portée, +8 score)`;
-  }
-  document.getElementById('btn-random-post').onclick = () => pickUndiscoveredCombo(state);
-  updateComboInsight();
-  modalEl.classList.remove('hidden');
+  if (hintEl && state.activeTrend) hintEl.textContent = `📈 Tendance CorpoNet : ${state.activeTrend.label} (+45% portée, +5 score)`;
+  buildGrids();
+  syncSelection();
+  setModalOpen(modalEl, true);
 }
 
-export function closeComposer() { if (modalEl) modalEl.classList.add('hidden'); }
-export function closeReader() { if (readerEl) readerEl.classList.add('hidden'); }
-export function isModalOpen() {
-  return (modalEl && !modalEl.classList.contains('hidden')) || (readerEl && !readerEl.classList.contains('hidden'));
-}
-
-export function openPostReader(post) {
-  document.getElementById('reader-author').textContent = post.author;
-  document.getElementById('reader-role').textContent = `${post.role} · ${post.styleLabel}`;
-  const ev = post.eval;
-  const extra = ev
-    ? `${ev.draftQualityBonus ? ` · 💡+${ev.draftQualityBonus} Prod` : ''}${ev.draftHypePct ? ` · 🔥+${ev.draftHypePct}% Hype` : ''}${ev.algoStreak > 0 ? ` · ⚡Série ×${ev.algoStreak}` : ''}`
-    : '';
-  document.getElementById('reader-score-banner').innerHTML = ev
-    ? `<span>${ev.viralLabel} · ${ev.comboLabel} · ${ev.sliderHint}${ev.hookMatch ? ' · Hook ⚡' : ''}${ev.trendMatch ? ' · Tendance 📈' : ''}${extra}</span><span class="score-pill">${ev.score}/100</span>`
-    : '';
-  document.getElementById('reader-body').textContent = post.text;
-  document.getElementById('reader-tags').textContent = post.hashtags.join(' ');
-  document.getElementById('reader-stats').textContent =
-    `👍 ${post.likes} réactions · 👥 +${post.followersGain} abonnés · 💶 +${post.moneyGain} €`;
-  document.getElementById('reader-reviews').innerHTML = (ev?.reviews || [])
-    .map((r) => `<div class="review-card"><div class="review-top"><span>${r.name}</span><span class="review-score">${r.score10}/10</span></div><div class="muted">${r.quote}</div></div>`)
-    .join('');
-  document.getElementById('reader-comments').innerHTML = post.comments
-    .map((c) => `<div class="npc-comment"><strong>${c.author}</strong> <span class="muted">· ${c.role}</span><p>${c.text}</p></div>`)
-    .join('');
-  readerEl.classList.remove('hidden');
-}
+export function closeComposer() { setModalOpen(modalEl, false); }
+export function isModalOpen() { return Boolean((modalEl && !modalEl.classList.contains('hidden')) || isReaderOpen()); }

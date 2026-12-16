@@ -1,37 +1,79 @@
-# ARCHITECTURE — Synergy Tycoon
+# ARCHITECTURE — Synergy Tycoon (CorpoNet)
 
-Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro fichier média externe, limite stricte de 150 lignes par fichier JS).
+Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundler, audio Web Audio API 100 % procédural, artworks illustrés locaux dans `assets/art/`, limite stricte de 150 lignes par fichier JS).
 
-## Fichiers Actuels
+## Fichiers Racine & Styles
 
-- `index.html` : Point d'entrée racine chargeant la feuille de style, le Canvas 2D et le module ES6 principal.
-- `style.css` : Styles de l'interface HUD, des panneaux satiriques CorpoNet et de la mise en page responsive.
-- `src/main.js` : Initialise le jeu, orchestre la boucle `requestAnimationFrame` (`deltaTime <= 0.05s`) et relie entrées, rendu et HUD. Exports : aucun (point d'entrée).
-- `src/state.js` : Gère l'état global du joueur (rang, abonnés, argent, énergie, semaine, historique) et les constantes de paliers. Exports : `RANKS`, `createInitialState`, `getCurrentRank`, `getNextRank`, `syncRank`, `advanceWeek`, `drinkCoffee`.
-- `src/canvas.js` : Dessine la scène procédurale du bureau évolutif et l'avatar animé sur le Canvas 2D. Exports : `resizeCanvas`, `renderScene`.
-- `src/particles.js` : Système de particules optimisé (cache sprites offscreen, plafonds stricts, swap-remove O(1), bulles de rédaction GDT, screen shake). Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `spawnDevBubble`, `triggerShake`, `spawnSteam`, `updateParticles`, `drawParticles`.
-- `src/audio.js` : Synthétise les bruitages procéduraux via Web Audio API sans fichier audio externe. Exports : `playClick`, `playType`, `playBubblePop`, `playViral`, `playCash`, `playLevelUp`, `playFlop`, `playAchievement`, `playVictoryFanfare`, `toggleMute`, `isMuted`.
-- `src/hud.js` : Synchronise le DOM du HUD supérieur (sans spoiler les prochains rangs), le thème d'accentuation, les toasts et le fil CorpoNet. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`.
-- `src/data/postOptions.js` : Définit 16 sujets, 16 accroches, 6 styles éditoriaux, curseurs et les 3 étapes de rédaction. Exports : `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `SLIDER_BUDGET`, `DRAFT_STAGES`.
-- `src/data/postBodies.js` : Stocke 48 récits satiriques (8 premiers sujets) et 24 intros variées par style. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
-- `src/data/postBodiesExtra.js` : Stocke 48 récits satiriques supplémentaires (8 sujets additionnels), fausses citations philosophiques et leçons B2B. Exports : `TOPIC_BODIES_EXTRA`, `FAKE_QUOTES`, `B2B_LESSONS`.
-- `src/data/postEndings.js` : Fournit 24 conclusions par style, 10 bursts de buzzwords, 10 P.S. humble-brag, 10 touches émotionnelles et les hashtags des 16 sujets. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`.
-- `src/data/npcComments.js` : Bibliothèque de 22 archétypes satiriques de commentateurs CorpoNet. Exports : `NPC_COMMENTS`.
-- `src/postGenerator.js` : Assemble dynamiquement un post CorpoNet sans répétition immédiate à partir de millions de combinaisons possibles. Exports : `generatePost`.
-- `src/composerUi.js` : Gère la modale de concept (Sujet, Accroche, Style, aperçu combos, explorateur de combos inédits) et la modale de lecture. Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
-- `src/stageModalUi.js` : Gère la modale compacte des 3 étapes de curseurs façon Game Dev Tycoon (2 curseurs par étape + chargement recette). Exports : `initStageModal`, `confirmStage`, `openStageModal`, `closeStageModal`, `isStageModalOpen`.
-- `src/data/synergies.js` : Définit la matrice cachée de synergies Sujet × Style × Curseurs, les bonus d'accroche et les 4 jurés satiriques. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
-- `src/scoring.js` : Évalue chaque post (/100, viralité, fatigue algo, série, bonus rédaction/équipe, avis du jury, gains) et enregistre les combos découverts. Exports : `evaluatePost`.
-- `src/postDraft.js` : Gère la rédaction temporisée en 3 étapes façon Game Dev Tycoon (bulles Qualité/Hype, pause par étape). Exports : `getTeamSlots`, `getDraftProgress`, `startDraft`, `applyStageSliders`, `boostDraft`, `tickDraft`.
-- `src/draftHud.js` : Dessine le HUD de progression 3 segments et les compteurs Qualité/Hype sur le Canvas. Exports : `drawDraftHud`.
-- `src/postController.js` : Finalise la publication d'un post rédigé et gère les vagues de particules virales. Exports : `finalizePost`, `tickViralWave`.
-- `src/notebookUi.js` : Affiche la modale Carnet de Recettes & Analytics listant les combinaisons découvertes. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.
-- `src/data/shopItems.js` : Liste les équipements/business à acheter et les membres d'équipe recrutables (avec spécialités de rédaction). Exports : `UPGRADES`, `TEAM_MEMBERS`.
-- `src/shop.js` : Gère les achats, recrutements et le recalcul idempotent de tous les bonus du joueur. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`.
-- `src/shopUi.js` : Gère la modale Boutique & Équipe à deux onglets. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
-- `src/officeDecor.js` : Dessine les 8 ambiances architecturales distinctes (fenêtres, vistas météo/villes/espace) et les employés animés. Exports : `drawOfficeEnvironment`, `drawTeamMembers`.
-- `src/officeProps.js` : Dessine les accessoires et mobiliers emblématiques propres à chacun des 8 rangs. Exports : `drawRankProps`.
-- `src/data/events.js` : Fournit la rotation des tendances hebdomadaires et les dilemmes satiriques aléatoires. Exports : `pickWeeklyTrend`, `RANDOM_EVENTS`.
-- `src/eventsUi.js` : Gère le changement de tendance et la modale interactive d'événements aléatoires. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
-- `src/storage.js` : Gère la sauvegarde automatique, le chargement, la réinitialisation et la Nouvelle Partie+ via `localStorage`. Exports : `saveGame`, `loadGame`, `clearSave`, `startNewGamePlus`.
-- `src/victoryUi.js` : Gère les 8 succès de carrière (rangs futurs masqués avant déblocage), la modale Succès et la cérémonie de victoire. Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.
+- `index.html` : Point d'entrée racine chargeant les feuilles de style, le Canvas 2D, la barre de statut CorpoNet, le dock d'actions et les 9 modales accessibles.
+- `style.css` : Design système éditorial CorpoNet (variables dynamiques `--accent` via `color-mix`, HUD translucide, chiffres `tabular-nums`, toasts sur le Canvas, layout responsive).
+- `styles/feed.css` : Styles du fil CorpoNet, cartes de posts vérifiées, rubans de score, sparkline SVG, bandeaux Tendance/Patch/Rival/Contrat et checklist d'onboarding.
+- `styles/modals.css` : Cadre unifié de modales à en-tête/pied figés, compositeur par cartes, console de mixage, révélation du jury avec portraits, boutique, carnet et couronnement NG+.
+- `assets/art/` : 8 décors de bureaux illustrés (`offices/rank0..7.jpg`), 4 portraits satiriques de jurés (`judges/{growth,algo,drh,ex}.jpg`) et blason héraldique (`emblem_corponet.jpg`).
+
+## Boucle Principale & Entrées
+
+- `src/main.js` : Initialise le jeu, orchestre la boucle `requestAnimationFrame` (`dt <= 0.05s`) et relie état, rendu, audio, événements et sauvegarde différée. Exports : aucun (point d'entrée).
+- `src/input.js` : Attache les raccourcis clavier (`Espace`, `C`, `M`, `N`/`B`, `Échap`, `Entrée`), le resize débouclé par rAF et le flush de sauvegarde sur `pagehide`/`visibilitychange`. Exports : `bindGlobalInputs`.
+
+## État, Économie & Sauvegarde
+
+- `src/state.js` : État global (8 rangs avec loyer, crédibilité/shadowban, surdose caféine, grève sur découvert, historique abonnés, doctrines NG+). Exports : `RANKS`, `createInitialState`, `getCurrentRank`, `getNextRank`, `getCoffeeCost`, `getWeeklyNet`, `syncRank`, `advanceWeek`, `drinkCoffee`.
+- `src/storage.js` : Sauvegarde versionnée (`SAVE_VERSION = 2`), migration, assainissement strict, backup roulant, verrou `saveLocked` anti-résurrection sur Reset/NG+. Exports : `SAVE_VERSION`, `migrateSave`, `sanitizeState`, `saveGame`, `scheduleSave`, `flushSave`, `loadGame`, `clearSave`, `startNewGamePlus`.
+- `src/shop.js` : Achats d'équipements, recrutement, licenciement (`fireMember`, remboursement 25 %) et recalcul des bonus/salaires/doctrines. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`, `fireMember`.
+- `src/rivals.js` : 7 boss rivaux nommés avec conditions de duel (`twistLabel`, `checkTwist`), déclenchement à 75 % et résolution de clash. Exports : `RIVALS`, `getCurrentRival`, `checkRivalClashTrigger`, `resolveRivalClash`.
+- `src/contracts.js` : Contrats sponsors débloqués par crédibilité (≥ 55) avec récompenses scalées, validation sur publication et refus propre. Exports : `maybeSpawnContract`, `checkContractCompletion`, `declineContract`.
+
+## Création, Rédaction & Scoring
+
+- `src/postGenerator.js` : Assemble dynamiquement un post CorpoNet sans répétition immédiate. Exports : `generatePost`.
+- `src/scoring.js` : Moteur de scoring basé sur la déduction (formats Hot Take / Standard / Méga-Thread, Stage 3 Polish vs CTA, Shadowban, Patch Algo, Doctrines, bugs manqués). Exports : `evaluatePost`.
+- `src/scoringFeedback.js` : Paliers viraux, 4 avis de jurés, indices directionnels fusionnés (`⬆️`/`⬇️`/`🎯`), effets Patch/Doctrine, stats succès et Carnet. Exports : `getViralTier`, `buildReviews`, `buildSliderHints`, `evaluatePatchEffect`, `evaluateDoctrineEffect`, `recordDiscovery`, `recordPostStats`.
+- `src/postDraft.js` : Rédaction temporisée en 1 ou 3 étapes façon Game Dev Tycoon, Mode Crunch, bulles spatialisées, grève équipe et expiration des bugs. Exports : `getDraftProgress`, `startDraft`, `applyStageSliders`, `toggleDraftCrunch`, `boostDraft`, `tickDraft`.
+- `src/draftTargets.js` : Cibles interactives cliquables durant la rédaction (orbes rouges Bugs/Typos et orbes dorées Étincelles avec combo Flow ×3 et fenêtre de grâce). Exports : `tickDraftTargets`, `hitDraftTarget`, `expireStageBugs`.
+- `src/postController.js` : Finalise un post (scoring, contrats, clashs, vague virale), plafonne le fil à 18 posts et ouvre la révélation du jury après 850 ms (annulable). Exports : `finalizePost`, `tickViralWave`, `cancelPendingReader`.
+
+## Rendu Canvas 2D, Éclairage & Effets
+
+- `src/canvas.js` : Orchestrateur de rendu 2D en couches (décor, équipe arrière, héros/bureau, équipe avant, éclairage, particules, Draft HUD, overlays FX et badge de bureau). Exports : `resizeCanvas`, `renderScene`, `getMugAnchor`, `triggerRankUpFx`.
+- `src/artLoader.js` : Précharge les 8 décors illustrés, les 4 portraits de jurés et le blason CorpoNet avec recadrage aspect-fill sans allocation. Exports : `getOfficeArt`, `getEmblemArt`, `getCoverTransform`, `drawCoverImage`.
+- `src/officeDecor.js` : Affiche les décors illustrés avec fondu enchaîné entre rangs et surcouches animées calibrées (pluie, néon, skyline clippée, lustre, Terre orbitale). Exports : `drawOfficeEnvironment`.
+- `src/officeProps.js` : Repli procédural complet des 8 bureaux si les artworks sont encore en chargement. Exports : `drawProceduralOffice`, `drawRankProps`.
+- `src/avatarRenderer.js` : Dessine le bureau 3/4 en perspective, le fauteuil, les jambes/chaussures et le héros cel-shaded expressif avec bras articulés, micro-AO et tenues évolutives. Exports : `drawAvatarAndDesk`, `getDeskWidth`, `getMugAnchor`.
+- `src/deskPropsRenderer.js` : Dessine les 8 équipements achetés sans collision avec micro-AO et cache bitmask. Exports : `getOwnedMask`, `drawFloorRinglight`, `drawDeskUpgrades`.
+- `src/teamRenderer.js` : Positionne les 8 employés au sol avec mini-bureaux 3/4, chaises, ombres AO et tri de profondeur Y (`0.78×` arrière / `0.98×` avant). Exports : `getTeamSlotCoords`, `drawBackTeam`, `drawFrontTeam`.
+- `src/teamArchetypes.js` : Silhouettes cel-shaded distinctes des 8 profils avec rim-lighting adaptatif (incluant rack serveur fixe `botfarm` et ballon yoga `cho`). Exports : `drawBotFarm`, `drawChoBallAndLegs`, `drawArchetypeUpper`, `drawArchetypeArmsAndProp`.
+- `src/lighting.js` : Ombres de contact elliptiques cachées, rayons lumineux de fenêtre, particules de poussière, lueur d'écran et vignette cinématique réactive. Exports : `drawAtmosphericLighting`, `drawDeskContactShadows`, `drawDeskDynamicGlow`, `drawCinematicVignette`.
+- `src/particles.js` : Moteur de particules à pools pré-alloués et curseurs circulaires (sprites HiDPI, pièces/étoiles vectorielles, ondes de choc, vapeur café bicolore haute visibilité). Exports : `createParticleSystem`, `spawnBurst`, `spawnFloatText`, `spawnDevBubble`, `triggerShake`, `spawnSteam`, `spawnShockwave`, `updateParticles`, `drawParticles`.
+- `src/draftHud.js` : HUD de rédaction givré sur Canvas avec barre scintillante, badges Qualité/Hype/Flow dynamiques et sous-pilule d'aide haute lisibilité. Exports : `drawDraftHud`.
+- `src/fxOverlay.js` : Rendu haute visibilité des cibles Bugs/Étincelles et cérémonie théâtrale de montée de rang (voile, rayons dorés, blason élastique, confettis 3D). Exports : `triggerRankUpFx`, `drawFxOverlay`.
+
+## Audio Procédural Web Audio API
+
+- `src/audioCore.js` : Graphe de bus (`sfxBus`/`musicBus` → `masterGain` → `DynamicsCompressor`), buffers de bruit cachés, `duckMusic`, persistance mute et cycle `visibilitychange`. Exports : `getAudioGraph`, `getNoiseBuffers`, `unlockAudio`, `duckMusic`, `toggleMute`, `isMuted`, `toggleMusic`, `isMusicMuted`, `onAudioStateChange`, `initAudioLifecycle`.
+- `src/audioSfx.js` : 16 bruitages procéduraux spatialisés (clavier mécanique, espresso, pops/bugs/étincelles stéréo, ticks console, révélation jury, fanfares) avec sécurité anti-blocage de voix. Exports : `playClick`, `playHover`, `playType`, `playCoffee`, `playBubblePop`, `playBugSquash`, `playSparkHit`, `playSliderTick`, `playJudgeReveal`, `playViral`, `playCash`, `playLevelUp`, `playFlop`, `playAchievement`, `playVictoryFanfare`, `playClash`.
+- `src/audioMusic.js` : Bande-son adaptative procédurale (lo-fi → indie synth → synthwave orbital) évoluant selon le rang et la rédaction active. Exports : `setMusicContext`, `setMusicActive`, `isMusicRunning`.
+- `src/audio.js` : Façade publique acyclique réexportant le cœur audio, les 16 SFX et le contrôle musical. Exports : `getAudioGraph`, `unlockAudio`, `toggleMute`, `isMuted`, `toggleMusic`, `isMusicMuted`, `updateMusicContext` + les 16 SFX.
+
+## Interface Utilisateur (UI/UX)
+
+- `src/uiJuice.js` : Formatage numérique, compteurs odomètre, popups `+Δ`, sparkline SVG à ligne médiane, gestion modale accessible avec focus (`setModalOpen`), cartes du fil et bandeaux monde. Exports : `formatNum`, `buildVerifiedSvg`, `animateCounter`, `spawnStatDelta`, `renderSparkline`, `setModalOpen`, `updateOnboarding`, `syncWorldStrip`, `buildFeedCard`, `bindBackdropClose`.
+- `src/hud.js` : Synchronisation DOM sans thrashing du HUD supérieur, badges du dock, modale de confirmation in-theme, survol sonore délégué et refus de contrat. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`, `openConfirmModal`, `closeConfirmModal`, `isConfirmModalOpen`.
+- `src/composerUi.js` : Compositeur visuel par cartes (formats, sujets, styles, accroches avec `✨` découverts, contexte clash/contrat/patch/mod, aperçu en direct sans re-render destructif). Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
+- `src/stageModalUi.js` : Console de mixage 3 étapes avec flèches directionnelles de déduction, broches dorées de recette, barre tir à la corde Stage 3 et Mode Crunch réactif. Exports : `initStageModal`, `confirmStage`, `openStageModal`, `closeStageModal`, `isStageModalOpen`.
+- `src/juryRevealUi.js` : Modale de verdict façon Game Dev Tycoon (jauge circulaire animée, 4 portraits de jurés révélés en cascade, indices curseurs, impacts Doctrine/Clash/Contrat/Shadowban). Exports : `initReader`, `openPostReader`, `closeReader`, `isReaderOpen`.
+- `src/notebookUi.js` : Carnet de Recettes filtrable avec mini-barres visuelles et bouton `✍️ Réutiliser` en 1 clic. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.
+- `src/shopUi.js` : Boutique & Équipe à onglets avec badges d'accessibilité par onglet, salaires/crédibilité, bouton `🚪 Licencier` et garde-fou découvert. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
+- `src/eventsUi.js` : Modale d'événements urgents CorpoNet avec choix vérifiés (`canAfford`), anti-répétition et mise à jour de tendance. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
+- `src/victoryUi.js` : 14 succès de carrière, modale Trophées et cérémonie de couronnement Roi du Monde avec sélecteur des 3 doctrines NG+. Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.
+
+## Données Satiriques (`src/data/`)
+
+- `src/data/postOptions.js` : 3 formats de post, 16 sujets, 16 accroches, 6 styles, curseurs et 3 étapes. Exports : `POST_FORMATS`, `getPostFormat`, `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `DRAFT_STAGES`.
+- `src/data/doctrines.js` : Source unique de vérité des 3 doctrines Prestige NG+. Exports : `DOCTRINES`, `getDoctrine`, `normalizeDoctrineId`.
+- `src/data/synergies.js` : Matrice cachée Sujet × Style × Curseurs, bonus d'accroches et 4 jurés. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
+- `src/data/shopItems.js` : 8 équipements et 8 spécialistes recrutables avec salaires et impacts crédibilité. Exports : `UPGRADES`, `TEAM_MEMBERS`.
+- `src/data/events.js` : 8 Patchs Algo, 16 événements aléatoires bornés (anti-dette) et 5 suites différées. Exports : `ALGO_PATCHES`, `pickWeeklyTrend`, `pickAlgoPatch`, `resolveFollowUp`, `RANDOM_EVENTS`.
+- `src/data/postBodies.js` : 48 récits satiriques (8 premiers sujets) et 24 intros. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
+- `src/data/postBodiesExtra.js` : 48 récits satiriques supplémentaires, fausses citations et leçons B2B. Exports : `TOPIC_BODIES_EXTRA`, `FAKE_QUOTES`, `B2B_LESSONS`.
+- `src/data/postEndings.js` : 24 conclusions, buzzwords, P.S. humble-brag, touches émotionnelles et hashtags. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`.
+- `src/data/npcComments.js` : 22 archétypes satiriques de commentateurs CorpoNet. Exports : `NPC_COMMENTS`.

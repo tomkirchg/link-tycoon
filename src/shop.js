@@ -1,4 +1,6 @@
 import { UPGRADES, TEAM_MEMBERS } from './data/shopItems.js';
+import { getDoctrine } from './data/doctrines.js';
+import { RANKS } from './state.js';
 
 export function recalcBonuses(state) {
   let quality = (state.prestigeLevel || 0) * 10;
@@ -9,6 +11,8 @@ export function recalcBonuses(state) {
   let fWeek = 0;
   let mWeek = 10;
   let eWeek = 45;
+  let salaries = 0;
+  let credDelta = 0;
 
   const owned = new Set(state.ownedUpgrades || []);
   const hired = new Set(state.hiredTeam || []);
@@ -31,8 +35,14 @@ export function recalcBonuses(state) {
     if (m.followersWeek) fWeek += m.followersWeek;
     if (m.moneyWeek) mWeek += m.moneyWeek;
     if (m.energyWeek) eWeek += m.energyWeek;
+    if (m.salary) salaries += m.salary;
+    if (m.credDelta) credDelta += m.credDelta;
   }
 
+  const doc = getDoctrine(state.doctrine);
+  state.doctrine = doc ? doc.id : null;
+
+  const rank = RANKS[state.rankIndex] || RANKS[0];
   state.qualityBonus = quality;
   state.reachMultiplier = reach;
   state.moneyMultiplier = moneyMult;
@@ -41,6 +51,10 @@ export function recalcBonuses(state) {
   state.passiveFollowersPerWeek = fWeek;
   state.passiveMoneyPerWeek = mWeek;
   state.weeklyEnergyRefill = eWeek;
+  state.teamSalaries = salaries;
+  state.weeklySalaryCost = salaries;
+  state.teamCredDelta = credDelta;
+  state.weeklyUpkeep = (rank.rent || 0) + salaries;
 }
 
 export function buyUpgrade(state, id) {
@@ -68,4 +82,15 @@ export function hireMember(state, id) {
   state.hiredTeam.push(id);
   recalcBonuses(state);
   return { ok: true, member };
+}
+
+export function fireMember(state, id) {
+  const idx = (state.hiredTeam || []).indexOf(id);
+  if (idx === -1) return { ok: false, reason: 'Membre absent' };
+  const member = TEAM_MEMBERS.find((m) => m.id === id);
+  const refund = member ? Math.round(member.cost * 0.25) : 0;
+  state.hiredTeam.splice(idx, 1);
+  if (refund > 0) state.money += refund;
+  recalcBonuses(state);
+  return { ok: true, member, refund };
 }

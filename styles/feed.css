@@ -1,0 +1,388 @@
+/* ── Side Panel & Live CorpoNet Status Strip ── */
+#side-panel {
+  background: rgba(252, 251, 248, 0.96);
+  border-left: 1px solid var(--border);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+  min-height: 0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.pill-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: pulseBadge 1.8s infinite;
+}
+
+.rank-spark-row {
+  display: grid;
+  grid-template-columns: 1fr 78px;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e5e2da;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#bar-rank {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.sparkline-slot {
+  height: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sparkline-slot svg { width: 100%; height: 100%; display: block; }
+
+.world-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trend-banner {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  background: #fde047;
+  color: #713f12;
+  border: 1px solid #eab308;
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 5px;
+  font-size: 10.5px;
+  font-weight: 850;
+}
+
+.patch-pill {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.patch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+.patch-fx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+.patch-buff {
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.patch-nerf {
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.mod-doctrine-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mod-pill {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.doctrine-pill {
+  background: #1e1b2e;
+  border: 1px solid #f59e0b;
+  color: #fef08a;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.world-mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid #64748b;
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.world-mini-card.clash-active {
+  border-color: #f59e0b;
+  border-left: 3.5px solid #dc2626;
+  background: linear-gradient(135deg, #fef2f2, #fffbeb);
+  animation: clashPulse 1.6s infinite;
+}
+.world-mini-card.rival-defeated {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.world-mini-card.contract-card {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.world-mini-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+.contract-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-decline-contract {
+  border: 1px solid #fca5a5;
+  background: #fff;
+  color: #b91c1c;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.btn-decline-contract:hover {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+.clash-badge {
+  color: #b91c1c;
+  font-weight: 850;
+}
+.world-mini-bar {
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.world-mini-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626, #f59e0b);
+  transition: width 0.3s ease;
+}
+
+/* ── Authentic CorpoNet Feed Cards ── */
+.feed-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 3px;
+}
+
+.post-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  font-size: 12.5px;
+  line-height: 1.44;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.post-card.new-slide {
+  animation: feedCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.post-card.clickable { cursor: pointer; }
+.post-card.clickable:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+}
+
+.post-ribbon {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+.post-ribbon.tier-legendary { background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b); }
+.post-ribbon.tier-mega { background: linear-gradient(90deg, #16a34a, #10b981); }
+.post-ribbon.tier-viral { background: linear-gradient(90deg, #2563eb, #6366f1); }
+.post-ribbon.tier-ok { background: #94a3b8; }
+.post-ribbon.tier-flop { background: #dc2626; }
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.post-author-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.avatar-dot {
+  width: 31px; height: 31px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: #fff;
+  font-weight: 800;
+  font-size: 11.5px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.post-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.feed-score-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.feed-score-pill.tier-legendary { background: #fef3c7; color: #92400e; }
+.feed-score-pill.tier-mega { background: #dcfce7; color: #166534; }
+.feed-score-pill.tier-flop { background: #fee2e2; color: #991b1b; }
+
+.post-preview {
+  white-space: pre-line;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.post-read-more {
+  color: var(--accent);
+  font-weight: 750;
+  font-size: 11.5px;
+  margin-top: 5px;
+  display: inline-block;
+}
+
+.post-footer-bar {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #efede7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.reaction-cluster {
+  display: inline-flex;
+  align-items: center;
+}
+.reaction-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--surface);
+  display: grid; place-items: center;
+  font-size: 11px;
+  margin-left: -4px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+.reaction-dot:first-child { margin-left: 0; }
+.reaction-count { margin-left: 5px; color: var(--ink); }
+
+@keyframes feedCardIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes clashPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22); }
+}

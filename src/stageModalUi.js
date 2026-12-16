@@ -1,17 +1,47 @@
 import { DRAFT_STAGES } from './data/postOptions.js';
-import { playClick } from './audio.js';
+import { toggleDraftCrunch } from './postDraft.js';
+import * as audio from './audio.js';
+import { setModalOpen } from './uiJuice.js';
 
-let modalEl = null;
-let onConfirmCb = null;
-let currentStage = null;
-let values = {};
+const STEP_NAMES = ['Fond', 'Forme', 'Algo'];
+let modalEl = null, onConfirmCb = null, currentStage = null, stateRef = null;
+let values = {}, crunchEnabled = false;
+
+function renderStepper(stageIndex, isSingle) {
+  const el = document.getElementById('stage-stepper');
+  if (!el) return;
+  if (isSingle) { el.innerHTML = '<div class="step-node active"><span class="step-dot">⚡</span><span>Hot Take Express (1/1)</span></div>'; return; }
+  el.innerHTML = STEP_NAMES.map((name, i) => {
+    const cls = i < stageIndex ? 'done' : i === stageIndex ? 'active' : '';
+    const line = i < 2 ? `<div class="step-line ${i < stageIndex ? 'done' : ''}"></div>` : '';
+    return `<div class="step-node ${cls}"><span class="step-dot">${i < stageIndex ? '✓' : i + 1}</span><span>${name}</span></div>${line}`;
+  }).join('');
+}
+
+function hintTagFor(rec, sliderId) {
+  const h = Array.isArray(rec?.sliderHints) ? rec.sliderHints.find((x) => x.id === sliderId) : null;
+  if (!h?.status) return '';
+  if (h.status === 'ideal') return '<span class="slider-hint-tag hint-ideal">🎯 Zone idéale</span>';
+  if (h.status === 'low') return '<span class="slider-hint-tag hint-low">⬆️ Monter</span>';
+  return '<span class="slider-hint-tag hint-high">⬇️ Baisser</span>';
+}
 
 function renderValues() {
   if (!currentStage) return;
+  if (currentStage.linked && currentStage.sliders.length === 2) {
+    const [a, b] = currentStage.sliders;
+    const leftVal = values[a.id], rightVal = 100 - leftVal;
+    values[b.id] = rightVal;
+    const inp = document.getElementById('stg-tug');
+    if (inp) { inp.value = leftVal; inp.style.setProperty('--pct', `${leftVal}%`); }
+    const lEl = document.getElementById('tug-left-val'), rEl = document.getElementById('tug-right-val');
+    if (lEl) lEl.textContent = `${a.icon} ${a.label} ${leftVal}%`;
+    if (rEl) rEl.textContent = `${rightVal}% ${b.label} ${b.icon}`;
+    return;
+  }
   currentStage.sliders.forEach((s) => {
-    const inp = document.getElementById(`stg-${s.id}`);
-    const val = document.getElementById(`stg-val-${s.id}`);
-    if (inp) inp.value = values[s.id];
+    const inp = document.getElementById(`stg-${s.id}`), val = document.getElementById(`stg-val-${s.id}`);
+    if (inp) { inp.value = values[s.id]; inp.style.setProperty('--pct', `${values[s.id]}%`); }
     if (val) val.textContent = `${values[s.id]}%`;
   });
 }
@@ -23,6 +53,7 @@ function handleSlide(changedId, rawVal) {
     const other = currentStage.sliders.find((s) => s.id !== changedId);
     if (other) values[other.id] = 100 - v;
   }
+  audio.playSliderTick?.(v);
   renderValues();
 }
 
@@ -34,61 +65,77 @@ export function initStageModal(onConfirm) {
 
 export function confirmStage() {
   if (!isStageModalOpen()) return;
-  playClick();
+  audio.playClick?.();
+  if (crunchEnabled && stateRef?.activeDraft && !stateRef.activeDraft.crunch) toggleDraftCrunch(stateRef);
   const payload = { ...values };
+  const crunch = crunchEnabled;
   closeStageModal();
-  if (onConfirmCb) onConfirmCb(payload);
+  if (onConfirmCb) onConfirmCb(payload, crunch);
 }
 
 export function openStageModal(state) {
   const d = state.activeDraft;
   if (!d || !modalEl) return;
+  stateRef = state;
   currentStage = DRAFT_STAGES[d.stageIndex] || DRAFT_STAGES[0];
   values = {};
-  currentStage.sliders.forEach((s) => {
-    values[s.id] = d.config.sliders[s.id] ?? s.defaultVal;
-  });
+  crunchEnabled = Boolean(d.crunch);
+  currentStage.sliders.forEach((s) => { values[s.id] = d.config.sliders[s.id] ?? s.defaultVal; });
 
-  document.getElementById('stage-badge').textContent = currentStage.step;
+  const isSingle = d.totalStages === 1 || d.formatId === 'hottake';
+  renderStepper(d.stageIndex, isSingle);
+  document.getElementById('stage-badge').textContent = isSingle ? 'Express 1/1' : currentStage.step;
   document.getElementById('stage-title').textContent = `${currentStage.icon} ${currentStage.title}`;
   document.getElementById('stage-subtitle').textContent = currentStage.subtitle;
-  document.getElementById('stage-live-stats').textContent =
-    `💡 Qualité actuelle : ${d.qualityPts}  ·  🔥 Hype actuelle : ${d.hypePts}`;
-  document.getElementById('btn-stage-confirm').textContent = currentStage.cta;
+  document.getElementById('stage-live-stats').textContent = `💡 Qualité : ${d.qualityPts}  ·  🔥 Hype : ${d.hypePts}`;
+  document.getElementById('btn-stage-confirm').textContent = isSingle ? '⚡ Publier Hot Take' : currentStage.cta;
 
+  const rec = (state.discoveredCombos || {})[`${d.config.topicId}__${d.config.styleId}`];
   const box = document.getElementById('stage-sliders-box');
-  box.innerHTML = currentStage.sliders
-    .map(
-      (s) => `<label class="slider-row"><span>${s.icon} ${s.label}</span><input type="range" id="stg-${s.id}" min="0" max="100" value="${values[s.id]}" /><strong id="stg-val-${s.id}">${values[s.id]}%</strong></label>`
-    )
-    .join('');
-  currentStage.sliders.forEach((s) => {
-    document.getElementById(`stg-${s.id}`).addEventListener('input', (e) => handleSlide(s.id, e.target.value));
-  });
+
+  if (currentStage.linked && currentStage.sliders.length === 2) {
+    const [a] = currentStage.sliders;
+    box.innerHTML = `<div><div class="tug-labels num"><span id="tug-left-val" class="tug-left"></span><span id="tug-right-val" class="tug-right"></span></div><div class="slider-track-wrap"><span class="tug-center-notch" aria-hidden="true"></span><input class="studio-range tug-range" type="range" id="stg-tug" min="0" max="100" value="${values[a.id]}" /></div></div>`;
+    document.getElementById('stg-tug').addEventListener('input', (e) => handleSlide(a.id, e.target.value));
+  } else {
+    box.innerHTML = currentStage.sliders.map((s) => {
+      const pinV = rec?.bestSliders?.[s.id];
+      const pin = pinV !== undefined ? `<span class="slider-pin" style="left:${pinV}%" title="Meilleur dosage : ${pinV}%"></span>` : '';
+      return `<label class="slider-row"><span class="slider-label-col"><span>${s.icon} ${s.label}</span>${hintTagFor(rec, s.id)}</span><div class="slider-track-wrap">${pin}<input class="studio-range" type="range" id="stg-${s.id}" min="0" max="100" value="${values[s.id]}" /></div><strong id="stg-val-${s.id}" class="num">${values[s.id]}%</strong></label>`;
+    }).join('');
+    currentStage.sliders.forEach((s) => document.getElementById(`stg-${s.id}`).addEventListener('input', (e) => handleSlide(s.id, e.target.value)));
+  }
+  renderValues();
+
+  const crunchWrap = document.getElementById('stage-crunch-wrap');
+  if (crunchWrap) {
+    const showCrunch = Boolean(currentStage.linked) && !isSingle;
+    crunchWrap.classList.toggle('hidden', !showCrunch);
+    crunchWrap.classList.toggle('crunch-active', showCrunch && crunchEnabled);
+    if (showCrunch) {
+      const can = state.energy >= 12 || d.crunch;
+      crunchWrap.innerHTML = `<label class="crunch-label"><input type="checkbox" id="chk-crunch" ${crunchEnabled ? 'checked' : ''} ${can ? '' : 'disabled'} /><span>🔥 Mode Crunch (-12⚡) : Vitesse ×2 &amp; Crit +, mais Bugs ×2 !</span></label><span id="crunch-status" class="muted">${crunchEnabled ? 'ACTIF' : can ? 'Dispo' : 'Énergie faible'}</span>`;
+      document.getElementById('chk-crunch')?.addEventListener('change', (e) => {
+        crunchEnabled = e.target.checked;
+        crunchWrap.classList.toggle('crunch-active', crunchEnabled);
+        const st = document.getElementById('crunch-status');
+        if (st) st.textContent = crunchEnabled ? 'ACTIF' : 'Dispo';
+        audio.playClick?.();
+      });
+    }
+  }
 
   const recipeBtn = document.getElementById('btn-stage-recipe');
-  const key = `${d.config.topicId}__${d.config.styleId}`;
-  const rec = (state.discoveredCombos || {})[key];
   if (recipeBtn && rec && !currentStage.linked) {
     recipeBtn.classList.remove('hidden');
     recipeBtn.onclick = () => {
-      playClick();
-      currentStage.sliders.forEach((s) => {
-        if (rec.bestSliders[s.id] !== undefined) values[s.id] = rec.bestSliders[s.id];
-      });
+      audio.playClick?.();
+      currentStage.sliders.forEach((s) => { if (rec.bestSliders[s.id] !== undefined) values[s.id] = rec.bestSliders[s.id]; });
       renderValues();
     };
-  } else if (recipeBtn) {
-    recipeBtn.classList.add('hidden');
-  }
-
-  modalEl.classList.remove('hidden');
+  } else if (recipeBtn) recipeBtn.classList.add('hidden');
+  setModalOpen(modalEl, true);
 }
 
-export function closeStageModal() {
-  if (modalEl) modalEl.classList.add('hidden');
-}
-
-export function isStageModalOpen() {
-  return Boolean(modalEl && !modalEl.classList.contains('hidden'));
-}
+export function closeStageModal() { setModalOpen(modalEl, false); }
+export function isStageModalOpen() { return Boolean(modalEl && !modalEl.classList.contains('hidden')); }

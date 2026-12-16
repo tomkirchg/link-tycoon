@@ -1,52 +1,95 @@
 import { TOPICS, STYLES } from './data/postOptions.js';
-import { playClick } from './audio.js';
+import * as audio from './audio.js';
+import { bindBackdropClose, setModalOpen } from './uiJuice.js';
+import { openComposer } from './composerUi.js';
+
+const BARS = [
+  { id: 'emotion', icon: '💧', color: '#3b82f6' },
+  { id: 'buzzwords', icon: '📊', color: '#8b5cf6' },
+  { id: 'cringe', icon: '🦚', color: '#ec4899' },
+  { id: 'emojis', icon: '🚀', color: '#f59e0b' },
+];
 
 let modalEl = null;
+let onReuseCb = null;
+let currentState = null;
+let activeFilter = 'all';
 
 function labelOf(list, id) {
   const item = list.find((x) => x.id === id);
   return item ? `${item.icon} ${item.label}` : id;
 }
 
-export function initNotebook() {
+function renderNotebook() {
+  if (!currentState) return;
+  const all = Object.values(currentState.discoveredCombos || {}).sort((a, b) => b.bestScore - a.bestScore);
+  const great = all.filter((e) => e.comboCode === 'great');
+  const bad = all.filter((e) => e.comboCode === 'bad');
+  const shown = activeFilter === 'great' ? great : activeFilter === 'bad' ? bad : all;
+
+  document.getElementById('notebook-summary').textContent =
+    `Combos découverts : ${all.length} / ${TOPICS.length * STYLES.length} · Record : ${currentState.bestPostScore || 0}/100`;
+
+  document.getElementById('notebook-filters').innerHTML = [
+    { id: 'all', label: `Tous (${all.length})` },
+    { id: 'great', label: `🔥 Géniaux (${great.length})` },
+    { id: 'bad', label: `⚠️ À éviter (${bad.length})` },
+  ].map((f) => `<button type="button" class="filter-btn ${activeFilter === f.id ? 'active' : ''}" data-filter="${f.id}">${f.label}</button>`).join('');
+
+  const listEl = document.getElementById('notebook-list');
+  if (shown.length === 0) {
+    listEl.innerHTML = `<p class="muted">${all.length === 0 ? 'Publie des posts avec différents Sujets, Styles et Curseurs pour révéler les meilleures combinaisons secrètes !' : 'Aucun combo dans cette catégorie pour le moment.'}</p>`;
+    return;
+  }
+  listEl.innerHTML = shown.map((e) => {
+    const badgeClass = e.comboCode === 'great' ? 'tag-great' : e.comboCode === 'bad' ? 'tag-bad' : 'tag-ok';
+    const s = e.bestSliders || {};
+    const bars = BARS.map((b) => {
+      const v = s[b.id] ?? 50;
+      return `<div class="mini-meter"><span>${b.icon} ${v}%</span><div class="mini-meter-track"><div style="width:${v}%;background:${b.color}"></div></div></div>`;
+    }).join('');
+    return `<div class="combo-row">
+      <div class="combo-top">
+        <strong class="combo-title">${labelOf(TOPICS, e.topicId)} × ${labelOf(STYLES, e.styleId)}</strong>
+        <div class="combo-right">
+          <span class="combo-badge ${badgeClass}">${e.comboLabel} · ${e.bestScore}/100 ${e.goodSliders ? '🎯' : ''}</span>
+          <button type="button" class="btn-mini" data-reuse-topic="${e.topicId}" data-reuse-style="${e.styleId}">✍️ Réutiliser</button>
+        </div>
+      </div>
+      <div class="combo-bars">${bars}</div>
+    </div>`;
+  }).join('');
+}
+
+export function initNotebook(onReuseCombo = null) {
+  onReuseCb = onReuseCombo;
   modalEl = document.getElementById('notebook-modal');
   document.getElementById('btn-close-notebook').addEventListener('click', closeNotebook);
+  bindBackdropClose(modalEl, closeNotebook);
+  document.getElementById('notebook-filters')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    audio.playClick?.();
+    activeFilter = btn.dataset.filter;
+    renderNotebook();
+  });
+  document.getElementById('notebook-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-reuse-topic]');
+    if (!btn || !currentState) return;
+    audio.playClick?.();
+    const { reuseTopic, reuseStyle } = btn.dataset;
+    closeNotebook();
+    if (onReuseCb) onReuseCb(reuseTopic, reuseStyle);
+    else openComposer(currentState, { topicId: reuseTopic, styleId: reuseStyle });
+  });
 }
 
 export function openNotebook(state) {
-  playClick();
-  const map = state.discoveredCombos || {};
-  const entries = Object.values(map).sort((a, b) => b.bestScore - a.bestScore);
-  const totalCombos = TOPICS.length * STYLES.length;
-
-  document.getElementById('notebook-summary').textContent =
-    `Combos découverts : ${entries.length} / ${totalCombos} · Record : ${state.bestPostScore || 0}/100`;
-
-  const listEl = document.getElementById('notebook-list');
-  if (entries.length === 0) {
-    listEl.innerHTML = `<p class="muted">Publie des posts avec différents Sujets, Styles et Curseurs pour révéler les meilleures combinaisons secrètes !</p>`;
-  } else {
-    listEl.innerHTML = entries
-      .map((e) => {
-        const badgeClass = e.comboCode === 'great' ? 'tag-great' : e.comboCode === 'bad' ? 'tag-bad' : 'tag-ok';
-        const s = e.bestSliders;
-        return `<div class="combo-row">
-          <div class="combo-top">
-            <strong>${labelOf(TOPICS, e.topicId)} × ${labelOf(STYLES, e.styleId)}</strong>
-            <span class="combo-badge ${badgeClass}">${e.comboLabel} · ${e.bestScore}/100</span>
-          </div>
-          <div class="muted">Meilleur dosage : 💧${s.emotion}% · 📊${s.buzzwords}% · 🦚${s.cringe}% · 🚀${s.emojis}% ${e.goodSliders ? '🎯' : ''}</div>
-        </div>`;
-      })
-      .join('');
-  }
-  modalEl.classList.remove('hidden');
+  audio.playClick?.();
+  currentState = state;
+  renderNotebook();
+  setModalOpen(modalEl, true);
 }
 
-export function closeNotebook() {
-  if (modalEl) modalEl.classList.add('hidden');
-}
-
-export function isNotebookOpen() {
-  return Boolean(modalEl && !modalEl.classList.contains('hidden'));
-}
+export function closeNotebook() { setModalOpen(modalEl, false); }
+export function isNotebookOpen() { return Boolean(modalEl && !modalEl.classList.contains('hidden')); }

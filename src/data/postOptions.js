@@ -45,14 +45,35 @@ export const STYLES = [
   { id: 'provoc', label: 'Provocateur Clivant', icon: '🔥' },
 ];
 
+export const POST_FORMATS = [
+  {
+    id: 'hottake', icon: '⚡', label: 'Hot Take', energyCost: 10, stages: 1, minRank: 0,
+    followersMult: 0.55, moneyMult: 0.55, fatigueImmune: true, preservesStreak: true,
+    desc: '10 ⚡ · 1 étape · ×0.55 portée · immunisé fatigue sujet & préserve la série',
+  },
+  {
+    id: 'standard', icon: '📝', label: 'Post Standard', energyCost: 20, stages: 3, minRank: 0,
+    followersMult: 1.0, moneyMult: 1.0, fatigueImmune: false, preservesStreak: false,
+    desc: '20 ⚡ · 3 étapes · format équilibré classique (×1.0)',
+  },
+  {
+    id: 'thread', icon: '🧵', label: 'Méga-Thread', energyCost: 35, stages: 3, minRank: 1,
+    followersMult: 2.25, moneyMult: 2.1, fatigueImmune: false, preservesStreak: false,
+    failThreshold: 62, failCredPenalty: 12,
+    desc: '35 ⚡ · 3 étapes · ×2.25 ab. & ×2.1 cash · score < 62 casse la série & -12 créd.',
+  },
+];
+
+export function getPostFormat(formatId) {
+  return POST_FORMATS.find((f) => f.id === formatId) || POST_FORMATS[1];
+}
+
 export const SLIDERS = [
   { id: 'emotion', label: 'Émotion / Larmes', icon: '💧' },
   { id: 'buzzwords', label: 'Buzzwords Corpo', icon: '📊' },
   { id: 'cringe', label: 'Humble-Brag / Égo', icon: '🦚' },
   { id: 'emojis', label: 'Emojis & Sauts IA', icon: '🚀' },
 ];
-
-export const SLIDER_BUDGET = 200;
 
 export const DRAFT_STAGES = [
   {

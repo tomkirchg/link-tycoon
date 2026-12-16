@@ -2,71 +2,117 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Synergy Tycoon — CorpoNet</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' font-size='15' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>CN</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231d4ed8'/><text x='16' y='22' font-size='14' font-family='system-ui,sans-serif' font-weight='800' text-anchor='middle' fill='white'>CN</text></svg>" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./styles/feed.css" />
+  <link rel="stylesheet" href="./styles/modals.css" />
 </head>
 <body>
   <header id="hud-top">
     <div class="brand">
-      <span class="brand-badge">CN</span>
+      <img class="brand-crest" src="./assets/art/emblem_corponet.jpg" alt="CorpoNet" width="34" height="34" />
       <div class="brand-text">
-        <strong>Synergy Tycoon</strong>
+        <div class="brand-title-row">
+          <strong>Synergy Tycoon</strong>
+          <svg class="verified-svg" viewBox="0 0 20 20" width="14" height="14" aria-label="Vérifié CorpoNet">
+            <circle cx="10" cy="10" r="9" fill="var(--accent)"/>
+            <path d="M6.2 10.2L8.8 12.8L14 7.5" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
         <small id="rank-label">Étudiant Paumé</small>
       </div>
     </div>
 
     <div class="hud-stats">
-      <div class="stat-pill" title="Abonnés CorpoNet">
+      <div class="stat-pill stat-pop-anchor" title="Abonnés CorpoNet">
         <span class="stat-icon">👥</span>
-        <span id="stat-followers">0</span>
+        <span id="stat-followers" class="num">0</span>
       </div>
-      <div class="stat-pill" title="Trésorerie">
+      <div class="stat-pill stat-pop-anchor" title="Trésorerie">
         <span class="stat-icon">💶</span>
-        <span id="stat-money">50 €</span>
+        <span id="stat-money" class="num">50 €</span>
       </div>
-      <div class="stat-pill energy-pill" title="Énergie mentale">
+      <div id="pill-cred" class="stat-pill cred-pill" title="Crédibilité CorpoNet">
+        <span class="stat-icon">🛡️</span>
+        <div class="mini-bar"><div id="bar-cred"></div></div>
+        <span id="stat-cred" class="num">70</span>
+        <span id="badge-shadowban" class="shadowban-badge hidden">🚫 SHADOWBAN</span>
+      </div>
+      <div id="pill-energy" class="stat-pill energy-pill" title="Énergie mentale">
         <span class="stat-icon">⚡</span>
         <div class="mini-bar"><div id="bar-energy"></div></div>
-        <span id="stat-energy">100%</span>
+        <span id="stat-energy" class="num">100%</span>
       </div>
-      <div class="stat-pill" title="Semaine en cours">
+      <div class="stat-pill week-pill" title="Semaine en cours">
         <span class="stat-icon">📅</span>
-        <span id="stat-week">S1</span>
+        <span id="stat-week" class="num">S1</span>
       </div>
     </div>
 
     <div class="hud-controls">
-      <button id="btn-trophies" class="icon-btn" title="Succès & Carrière">🏆</button>
-      <button id="btn-reset" class="icon-btn" title="Nouvelle partie">🔄</button>
-      <button id="btn-mute" class="icon-btn" title="Son (M)">🔊</button>
+      <button id="btn-trophies" class="icon-btn" title="Succès & Carrière" aria-label="Succès">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </button>
+      <button id="btn-music" class="icon-btn" title="Musique Lo-Fi (N/B)" aria-label="Musique">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+      </button>
+      <button id="btn-mute" class="icon-btn" title="Effets sonores (M)" aria-label="Son">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
+      <button id="btn-reset" class="icon-btn" title="Nouvelle partie" aria-label="Réinitialiser">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
     </div>
   </header>
 
   <main id="stage">
-    <canvas id="gameCanvas" aria-label="Bureau Synergy Tycoon"></canvas>
+    <div id="stage-wrap">
+      <canvas id="gameCanvas" aria-label="Bureau Synergy Tycoon"></canvas>
+      <div id="onboarding-checklist" class="onboarding-card hidden" aria-label="Démarrage rapide"></div>
+      <div id="toast-container" aria-live="polite"></div>
+    </div>
 
     <aside id="side-panel">
       <div class="card">
         <div class="card-header">
-          <span class="pill-live">● FIL CORPONET</span>
-          <span id="next-rank-info" class="muted">Prochain palier : ???</span>
+          <span class="pill-live"><span class="live-dot"></span> FIL CORPONET</span>
+          <span id="next-rank-info" class="muted num">Prochain palier : ???</span>
         </div>
-        <div class="progress-track">
-          <div id="bar-rank"></div>
+        <div class="rank-spark-row">
+          <div class="progress-track"><div id="bar-rank"></div></div>
+          <div id="sparkline-slot" class="sparkline-slot" title="Croissance récente"></div>
         </div>
-        <div id="trend-banner" class="trend-banner">📈 Tendance : Chargement…</div>
+        <div id="world-strip" class="world-strip">
+          <div id="trend-banner" class="trend-banner">📈 Tendance : Chargement…</div>
+          <div id="patch-pill" class="patch-pill hidden"></div>
+          <div id="mod-doctrine-strip" class="mod-doctrine-strip hidden"></div>
+          <div id="rival-card" class="world-mini-card hidden"></div>
+          <div id="contract-card" class="world-mini-card contract-card hidden"></div>
+        </div>
         <div id="feed-container" class="feed-list">
           <article class="post-card intro-card">
             <div class="post-meta">
               <div class="avatar-dot">CN</div>
               <div>
-                <strong>Bienvenue sur CorpoNet</strong>
-                <div class="muted">Algorithme Officiel · À l'instant</div>
+                <div class="post-author-row">
+                  <strong>CorpoNet Officiel</strong>
+                  <svg class="verified-svg" viewBox="0 0 20 20" width="13" height="13"><circle cx="10" cy="10" r="9" fill="var(--accent)"/><path d="M6.2 10.2L8.8 12.8L14 7.5" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="muted">• 1er · 🌐</span>
+                </div>
+                <div class="muted">Algorithme Central · À l'instant</div>
               </div>
             </div>
-            <p>Tu commences dans ta chambre étudiante avec 0 abonné et un vieux PC. Clique sur ton bureau pour brainstormer ou lance ton premier post viral !</p>
+            <p class="post-preview">Tu démarres dans ta chambre CROUS avec 0 abonné et un vieux PC. Clique ton bureau pour brainstormer ou publie ton premier post viral !</p>
           </article>
         </div>
       </div>
@@ -74,137 +120,213 @@
   </main>
 
   <footer id="action-dock">
-    <button id="btn-write" class="btn-primary">✍️ Rédiger un Post <small>(Espace)</small></button>
-    <button id="btn-shop" class="btn-secondary">🛒 Boutique</button>
-    <button id="btn-notebook" class="btn-secondary">📓 Recettes</button>
-    <button id="btn-coffee" class="btn-secondary">☕ Café <small>(C)</small></button>
-    <button id="btn-week" class="btn-secondary">⏩ Semaine +1</button>
+    <button id="btn-write" class="btn-primary dock-btn">✍️ Rédiger un Post <small>(Espace)</small></button>
+    <button id="btn-shop" class="btn-secondary dock-btn">🛒 Boutique</button>
+    <button id="btn-notebook" class="btn-secondary dock-btn">📓 Recettes</button>
+    <button id="btn-coffee" class="btn-secondary dock-btn">☕ Café <small>(C)</small></button>
+    <button id="btn-week" class="btn-secondary dock-btn">⏩ Semaine +1</button>
   </footer>
 
-  <div id="composer-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <div id="composer-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="composer-title">
+    <div class="modal-card composer-card">
       <div class="modal-head">
-        <h2>✍️ Nouveau Post CorpoNet</h2>
-        <button id="btn-close-composer" class="icon-btn" title="Fermer">✕</button>
+        <h2 id="composer-title">✍️ Studio de Publication CorpoNet</h2>
+        <button id="btn-close-composer" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
       </div>
-      <div id="composer-trend-hint" class="trend-banner"></div>
-      <div class="combo-hint-row">
-        <span id="composer-combo-hint" class="muted"></span>
-      </div>
-      <div class="form-grid">
-        <label>Sujet du post<select id="sel-topic"></select></label>
-        <label>Accroche (Hook)<select id="sel-hook"></select></label>
-        <label>Style éditorial<select id="sel-style"></select></label>
-      </div>
-      <div class="modal-actions">
-        <button id="btn-random-post" class="btn-secondary">🧪 Combo inédit</button>
-        <button id="btn-publish-post" class="btn-primary">✍️ Lancer la rédaction (-20 ⚡)</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="stage-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card stage-card">
-      <div class="modal-head">
-        <div>
-          <span id="stage-badge" class="stage-badge">Étape 1/3</span>
-          <h2 id="stage-title">📝 Fond & Storytelling</h2>
+      <div class="modal-body composer-body">
+        <div id="composer-trend-hint" class="trend-banner"></div>
+        <div id="composer-context-bar" class="composer-context-bar hidden"></div>
+        <div class="composer-section">
+          <div class="section-label">1. Format du post</div>
+          <div id="composer-formats" class="format-grid"></div>
         </div>
-        <button id="btn-stage-recipe" class="btn-mini hidden" type="button">🎯 Meilleur dosage</button>
+        <div class="composer-section">
+          <div class="section-label">2. Sujet <span class="muted">(🔥 Tendance · ● Découvert)</span></div>
+          <div id="composer-topics" class="topic-grid"></div>
+        </div>
+        <div class="composer-section">
+          <div class="section-label">3. Style éditorial</div>
+          <div id="composer-styles" class="style-grid"></div>
+        </div>
+        <div class="composer-section">
+          <div class="section-label-row">
+            <span class="section-label">4. Accroche (Hook) <span class="muted">(✨ Synergie connue)</span></span>
+            <button id="btn-shuffle-hook" class="btn-mini" type="button">🎲 Aléatoire</button>
+          </div>
+          <div id="composer-hooks" class="hook-bar"></div>
+        </div>
+        <div id="composer-preview" class="composer-preview"></div>
       </div>
-      <p id="stage-subtitle" class="muted"></p>
-      <div id="stage-live-stats" class="stage-live-stats"></div>
-      <div id="stage-sliders-box" class="sliders-box"></div>
       <div class="modal-actions">
-        <button id="btn-stage-confirm" class="btn-primary">▶️ Continuer</button>
+        <button id="btn-random-post" class="btn-secondary" type="button">🎲 Auto-combo inédit</button>
+        <button id="btn-publish-post" class="btn-primary" type="button">✍️ Lancer Post Standard <span class="cta-cost">-20⚡</span></button>
       </div>
     </div>
   </div>
 
-  <div id="reader-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="stage-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="stage-title">
+    <div class="modal-card stage-card">
+      <div class="modal-head-stack">
+        <div id="stage-stepper" class="stage-stepper"></div>
+        <div class="modal-head modal-head-flush">
+          <div>
+            <span id="stage-badge" class="stage-badge">Étape 1/3</span>
+            <h2 id="stage-title">📝 Fond & Storytelling</h2>
+          </div>
+          <button id="btn-stage-recipe" class="btn-mini hidden" type="button">🎯 Meilleur dosage</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="stage-subtitle" class="muted"></p>
+        <div id="stage-live-stats" class="stage-live-stats num"></div>
+        <div id="stage-sliders-box" class="sliders-box"></div>
+        <div id="stage-crunch-wrap" class="crunch-wrap hidden"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-stage-confirm" class="btn-primary" type="button">▶️ Continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reader-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="reader-author">
     <div class="modal-card reader-card">
       <div class="modal-head">
-        <div class="post-meta" style="margin:0">
+        <div class="post-meta reader-head-meta">
           <div class="avatar-dot">AS</div>
           <div>
-            <strong id="reader-author">Alex Synergie</strong>
+            <div class="post-author-row">
+              <strong id="reader-author">Alex Synergie</strong>
+              <svg class="verified-svg" viewBox="0 0 20 20" width="13" height="13"><circle cx="10" cy="10" r="9" fill="var(--accent)"/><path d="M6.2 10.2L8.8 12.8L14 7.5" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
             <div id="reader-role" class="muted">Étudiant Paumé</div>
           </div>
         </div>
-        <button id="btn-close-reader" class="icon-btn" title="Fermer">✕</button>
+        <button id="btn-close-reader" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
       </div>
-      <div id="reader-score-banner" class="score-banner"></div>
-      <div id="reader-body" class="reader-body"></div>
-      <div id="reader-tags" class="reader-tags"></div>
-      <div id="reader-stats" class="reader-stats"></div>
-      <div class="comments-title">🏆 Notes du Jury CorpoNet</div>
-      <div id="reader-reviews" class="reviews-grid"></div>
-      <div class="comments-title">💬 Commentaires CorpoNet</div>
-      <div id="reader-comments" class="reader-comments"></div>
+      <div class="modal-body reader-body-wrap">
+        <div id="reader-score-banner" class="score-banner">
+          <div id="reader-gauge-slot" class="gauge-slot"></div>
+          <div id="reader-badges" class="reader-badges"></div>
+        </div>
+        <div id="reader-outcomes" class="reader-outcomes hidden"></div>
+        <div id="reader-hints" class="reader-hints hidden"></div>
+        <div class="comments-title">🏆 Verdict du Jury CorpoNet</div>
+        <div id="reader-reviews" class="reviews-grid"></div>
+        <div id="reader-body" class="reader-body"></div>
+        <div id="reader-tags" class="reader-tags"></div>
+        <div id="reader-stats" class="reader-stats num"></div>
+        <div class="comments-title">💬 Commentaires CorpoNet</div>
+        <div id="reader-comments" class="reader-comments"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-reader-continue" class="btn-primary" type="button">✅ Continuer</button>
+      </div>
     </div>
   </div>
 
-  <div id="notebook-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <div id="notebook-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="notebook-title">
+    <div class="modal-card notebook-card">
       <div class="modal-head">
-        <h2>📓 Carnet de Recettes & Analytics</h2>
-        <button id="btn-close-notebook" class="icon-btn" title="Fermer">✕</button>
+        <h2 id="notebook-title">📓 Carnet de Recettes & Analytics</h2>
+        <button id="btn-close-notebook" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
       </div>
-      <div id="notebook-summary" class="muted" style="font-weight:700"></div>
-      <div id="notebook-list" class="notebook-list"></div>
+      <div class="modal-subhead">
+        <div id="notebook-summary" class="muted num modal-summary"></div>
+        <div id="notebook-filters" class="filter-bar"></div>
+      </div>
+      <div class="modal-body">
+        <div id="notebook-list" class="notebook-list"></div>
+      </div>
     </div>
   </div>
 
-  <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <div id="shop-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="shop-title">
+    <div class="modal-card shop-card">
       <div class="modal-head">
-        <h2>🛒 Boutique & Équipe CorpoNet</h2>
-        <button id="btn-close-shop" class="icon-btn" title="Fermer">✕</button>
+        <h2 id="shop-title">🛒 Boutique & Équipe CorpoNet</h2>
+        <button id="btn-close-shop" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
       </div>
-      <div class="tab-bar">
-        <button id="tab-upgrades" class="tab-btn active">💻 Matériel & Business</button>
-        <button id="tab-team" class="tab-btn">👥 Équipe au Bureau</button>
+      <div class="modal-subhead">
+        <div class="tab-bar">
+          <button id="tab-upgrades" class="tab-btn active" type="button">💻 Matériel & Business</button>
+          <button id="tab-team" class="tab-btn" type="button">👥 Équipe au Bureau</button>
+        </div>
+        <div id="shop-balance" class="shop-balance num"></div>
       </div>
-      <div id="shop-balance" class="muted" style="font-weight:700"></div>
-      <div id="shop-list" class="shop-list"></div>
+      <div class="modal-body">
+        <div id="shop-list" class="shop-list"></div>
+      </div>
     </div>
   </div>
 
-  <div id="event-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="event-title">⚡ Événement CorpoNet</h2>
+  <div id="event-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="event-title">
+    <div class="modal-card event-card">
+      <div class="modal-head-stack">
+        <div class="breaking-banner"><span class="breaking-dot"></span> 🚨 CORPONET BREAKING NEWS</div>
+        <div class="modal-head modal-head-flush">
+          <h2 id="event-title">⚡ Événement CorpoNet</h2>
+        </div>
       </div>
-      <p id="event-text" class="event-text"></p>
-      <div id="event-choices" class="event-choices"></div>
+      <div class="modal-body">
+        <p id="event-text" class="event-text"></p>
+        <div id="event-choices" class="event-choices"></div>
+      </div>
     </div>
   </div>
 
-  <div id="victory-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="victory-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="victory-title">
     <div class="modal-card victory-card">
-      <div class="victory-crown">👑</div>
-      <h2>ROI DU MONDE SUR CORPONET !</h2>
-      <p class="event-text">Parti d’une chambre CROUS avec 0 abonné, tu règnes désormais sur 1 million d’âmes alignées depuis ton Trône Orbital. Chaque phrase que tu postes devient une loi universelle du B2B.</p>
-      <div id="victory-stats" class="victory-stats"></div>
-      <div class="modal-actions" style="justify-content:center">
-        <button id="btn-endless" class="btn-secondary">♾️ Mode Infini</button>
-        <button id="btn-ngplus" class="btn-primary">⭐ Nouvelle Partie+ (Bonus Prestige)</button>
+      <div class="modal-body victory-body">
+        <div class="victory-emblem-wrap">
+          <div class="victory-aura"></div>
+          <img src="./assets/art/emblem_corponet.jpg" alt="Blason Impérial CorpoNet" class="victory-emblem" />
+        </div>
+        <div class="victory-kicker">COURONNEMENT SUPRÊME · 1 000 000 ABONNÉS</div>
+        <h2 id="victory-title">ROI DU MONDE SUR CORPONET !</h2>
+        <p class="victory-sub">Parti d’une chambre CROUS avec 0 abonné, tu règnes désormais sur un million d’âmes alignées depuis ton Trône Orbital.</p>
+        <div id="victory-stats" class="victory-stats num"></div>
+        <div class="doctrine-section">
+          <div class="doctrine-title">Choisis ta Doctrine Corporate (NG+)</div>
+          <div id="victory-doctrines" class="doctrine-grid"></div>
+        </div>
+      </div>
+      <div class="modal-actions victory-actions">
+        <button id="btn-endless" class="btn-secondary" type="button">♾️ Mode Infini</button>
+        <button id="btn-ngplus" class="btn-primary btn-gold" type="button">⭐ Lancer Nouvelle Partie+</button>
       </div>
     </div>
   </div>
 
-  <div id="trophies-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="trophies-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="trophies-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>🏆 Succès & Carrière</h2>
-        <button id="btn-close-trophies" class="icon-btn" title="Fermer">✕</button>
+        <h2 id="trophies-title">🏆 Succès & Carrière</h2>
+        <button id="btn-close-trophies" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
       </div>
-      <div id="trophies-summary" class="muted" style="font-weight:700"></div>
-      <div id="trophies-list" class="shop-list"></div>
+      <div class="modal-subhead">
+        <div id="trophies-summary" class="muted num modal-summary"></div>
+      </div>
+      <div class="modal-body">
+        <div id="trophies-list" class="shop-list"></div>
+      </div>
     </div>
   </div>
 
-  <div id="toast-container" aria-live="polite"></div>
+  <div id="confirm-modal" class="modal hidden" hidden aria-hidden="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <div class="modal-head">
+        <h2 id="confirm-title">⚠️ Confirmation CorpoNet</h2>
+        <button id="btn-confirm-close" class="icon-btn" title="Fermer" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="event-text"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" class="btn-secondary" type="button">Annuler</button>
+        <button id="btn-confirm-ok" class="btn-primary btn-danger" type="button">Confirmer</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="./src/main.js"></script>
 </body>
