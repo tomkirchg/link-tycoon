@@ -32,7 +32,7 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
 * Peaufiner le game feel (audio, animations, équilibrage) et vérifier l'absence totale d'erreurs console.
 
 
-* [ ] **Étape 7 : Refonte UI & Intégration Immersive**
+* [x] **Étape 7 : Refonte UI & Intégration Immersive**
 * Harmoniser l'interface avec l'esthétique de l'arrière-plan Canvas (supprimer les fonds blancs trop contrastés au profit de panneaux sombres/translucides, de teintes adaptées à l'ambiance du bureau et de bordures subtiles).
 * Renforcer l'immersion visuelle en unifiant la palette de couleurs, la typographie et les transitions entre le HUD, le fil **CorpoNet** et la scène animée.
 

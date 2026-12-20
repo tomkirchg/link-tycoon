@@ -7,6 +7,7 @@ import { drawBackTeam, drawFrontTeam } from './teamRenderer.js';
 import { drawParticles } from './particles.js';
 import { drawDraftHud } from './draftHud.js';
 import { drawFxOverlay, triggerRankUpFx } from './fxOverlay.js';
+import { getRankTheme, UI_FONT_FAMILY } from './uiTheme.js';
 
 export { getMugAnchor, triggerRankUpFx };
 
@@ -21,8 +22,9 @@ export function resizeCanvas(canvas) {
 }
 
 function drawOfficeBadge(ctx, h, rank, teamCount) {
+  const theme = getRankTheme(rank.id);
   ctx.save();
-  ctx.font = 'bold 11.5px sans-serif';
+  ctx.font = `700 11.5px ${UI_FONT_FAMILY}`;
   if (_badge.rankId !== rank.id || _badge.teamCount !== teamCount) {
     _badge.rankId = rank.id;
     _badge.teamCount = teamCount;
@@ -30,13 +32,15 @@ function drawOfficeBadge(ctx, h, rank, teamCount) {
     _badge.width = Math.min(268, Math.max(176, Math.ceil(ctx.measureText(_badge.text).width) + 46));
   }
   const bx = 14, by = h - 42, bw = _badge.width, bh = 28;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = theme.canvasPill;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1.15;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, bw - 2, bh * 0.45, [9, 9, 3, 3]); ctx.fill();
 
   // Rank accent left strip
-  ctx.fillStyle = rank.accent || '#38bdf8';
+  ctx.fillStyle = theme.accent;
   ctx.beginPath(); ctx.roundRect(bx + 1.5, by + 4, 3.5, bh - 8, 2); ctx.fill();
 
   // Tiny circular clipped emblem crest
@@ -44,12 +48,12 @@ function drawOfficeBadge(ctx, h, rank, teamCount) {
   ctx.save();
   ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.clip();
   if (emb) ctx.drawImage(emb, ex - er, ey - er, er * 2, er * 2);
-  else { ctx.fillStyle = rank.accent || '#2563eb'; ctx.fillRect(ex - er, ey - er, er * 2, er * 2); }
+  else { ctx.fillStyle = theme.ctaStart; ctx.fillRect(ex - er, ey - er, er * 2, er * 2); }
   ctx.restore();
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)'; ctx.lineWidth = 1.1;
+  ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.stroke();
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#eef2f8';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(_badge.text, bx + 34, ey + 0.5, bw - 42);

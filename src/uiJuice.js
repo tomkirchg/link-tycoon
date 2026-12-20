@@ -10,7 +10,7 @@ export function formatNum(n) {
 }
 
 export function buildVerifiedSvg(size = 13) {
-  return `<svg class="verified-svg" viewBox="0 0 20 20" width="${size}" height="${size}" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--accent)"/><path d="M6.2 10.2L8.8 12.8L14 7.5" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="verified-svg" viewBox="0 0 20 20" width="${size}" height="${size}" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--cta-start)"/><path d="M6.2 10.2L8.8 12.8L14 7.5" stroke="var(--cta-ink)" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 export function setModalOpen(el, open) {
@@ -65,12 +65,12 @@ export function spawnStatDelta(el, delta, suffix = '') {
   anchor.appendChild(pop); setTimeout(() => pop.remove(), 1060);
 }
 
-export function renderSparkline(history, accent = '#3b82f6') {
+export function renderSparkline(history, accent = '#60a5fa') {
   const pts = history && history.length >= 2 ? history.slice(-12) : [0, 0];
   const min = Math.min(...pts), max = Math.max(...pts), flat = max === min, span = flat ? 1 : max - min;
   const coords = pts.map((v, i) => `${((i / (pts.length - 1)) * 66 + 2).toFixed(1)},${flat ? '9.0' : (15 - ((v - min) / span) * 12).toFixed(1)}`);
   const [lx, ly] = coords[coords.length - 1].split(',');
-  return `<svg viewBox="0 0 70 18" preserveAspectRatio="none"><defs><linearGradient id="spkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/><stop offset="100%" stop-color="${accent}" stop-opacity="0.02"/></linearGradient></defs><line x1="2" y1="9" x2="68" y2="9" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="2 2"/><polygon points="2,18 ${coords.join(' ')} 68,18" fill="url(#spkGrad)"/><polyline points="${coords.join(' ')}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${lx}" cy="${ly}" r="2.2" fill="${accent}"/></svg>`;
+  return `<svg viewBox="0 0 70 18" preserveAspectRatio="none"><defs><linearGradient id="spkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/><stop offset="100%" stop-color="${accent}" stop-opacity="0.02"/></linearGradient></defs><line x1="2" y1="9" x2="68" y2="9" stroke="rgba(148,163,184,0.28)" stroke-width="0.9" stroke-dasharray="2 2"/><polygon points="2,18 ${coords.join(' ')} 68,18" fill="url(#spkGrad)"/><polyline points="${coords.join(' ')}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${lx}" cy="${ly}" r="2.2" fill="${accent}"/></svg>`;
 }
 
 export function updateOnboarding(state) {
@@ -133,7 +133,7 @@ export function syncWorldStrip(els, cache, state, rank, next) {
     if (c) els['contract-card'].innerHTML = `<div class="world-mini-head"><span>${c.icon || '🤝'} ${c.sponsor || c.title} (${c.weeksLeft}s)</span><span class="contract-right num"><span>+${formatNum(c.rewardCash ?? c.reward ?? 0)} €</span><button type="button" class="btn-decline-contract" data-decline-contract="1" title="Refuser ce contrat">Refuser</button></span></div><div class="muted">${c.requirementText || c.desc || 'Contrat actif'}</div>`;
   }
   const hist = state.followerHistory?.length >= 2 ? state.followerHistory : cache.history, sKey = `${rank.id}-${hist[hist.length - 1]}-${hist.length}`;
-  if (sKey !== cache.sKey && els['sparkline-slot']) { cache.sKey = sKey; els['sparkline-slot'].innerHTML = renderSparkline(hist, rank.accent); }
+  if (sKey !== cache.sKey && els['sparkline-slot']) { cache.sKey = sKey; els['sparkline-slot'].innerHTML = renderSparkline(hist, cache.themeAccent || rank.accent); }
 }
 
 export function buildFeedCard(post, onRead) {

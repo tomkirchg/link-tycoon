@@ -5,9 +5,9 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundle
 ## Fichiers Racine & Styles
 
 - `index.html` : Point d'entrée racine chargeant les feuilles de style, le Canvas 2D, la barre de statut CorpoNet, le dock d'actions et les 9 modales accessibles.
-- `style.css` : Design système éditorial CorpoNet (variables dynamiques `--accent` via `color-mix`, HUD translucide, chiffres `tabular-nums`, toasts sur le Canvas, layout responsive).
-- `styles/feed.css` : Styles du fil CorpoNet, cartes de posts vérifiées, rubans de score, sparkline SVG, bandeaux Tendance/Patch/Rival/Contrat et checklist d'onboarding.
-- `styles/modals.css` : Cadre unifié de modales à en-tête/pied figés, compositeur par cartes, console de mixage, révélation du jury avec portraits, boutique, carnet et couronnement NG+.
+- `style.css` : Design système sombre translucide adaptatif par rang (variables dynamiques `--bg`/`--chrome`/`--panel`/`--modal`/`--accent`/`--accent-glow`, HUD/dock givrés, vignette d'intégration Canvas, chiffres `tabular-nums`, scrollbars sombres, toasts, responsive).
+- `styles/feed.css` : Styles verre sombre givré du fil CorpoNet, cartes de posts vérifiées, rubans de score, sparkline SVG, bandeaux Tendance/Patch/Rival/Contrat et transitions fluides par rang.
+- `styles/modals.css` : Cadre unifié de modales verre sombre à en-tête/pied figés, compositeur par cartes, console de mixage, révélation du jury avec portraits, boutique, carnet et couronnement NG+.
 - `assets/art/` : 8 décors de bureaux illustrés (`offices/rank0..7.jpg`), 4 portraits satiriques de jurés (`judges/{growth,algo,drh,ex}.jpg`) et blason héraldique (`emblem_corponet.jpg`).
 
 ## Boucle Principale & Entrées
@@ -56,6 +56,7 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundle
 
 ## Interface Utilisateur (UI/UX)
 
+- `src/uiTheme.js` : Palettes sombres translucides adaptées à chacun des 8 bureaux illustrés et police unifiée Canvas/DOM. Exports : `UI_FONT_FAMILY`, `getRankTheme`, `applyRankTheme`.
 - `src/uiJuice.js` : Formatage numérique, compteurs odomètre, popups `+Δ`, sparkline SVG à ligne médiane, gestion modale accessible avec focus (`setModalOpen`), cartes du fil et bandeaux monde. Exports : `formatNum`, `buildVerifiedSvg`, `animateCounter`, `spawnStatDelta`, `renderSparkline`, `setModalOpen`, `updateOnboarding`, `syncWorldStrip`, `buildFeedCard`, `bindBackdropClose`.
 - `src/hud.js` : Synchronisation DOM sans thrashing du HUD supérieur, badges du dock, modale de confirmation in-theme, survol sonore délégué et refus de contrat. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`, `openConfirmModal`, `closeConfirmModal`, `isConfirmModalOpen`.
 - `src/composerUi.js` : Compositeur visuel par cartes (formats, sujets, styles, accroches avec `✨` découverts, contexte clash/contrat/patch/mod, aperçu en direct sans re-render destructif). Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.

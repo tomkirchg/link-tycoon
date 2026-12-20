@@ -4,10 +4,10 @@ import { bindBackdropClose, setModalOpen } from './uiJuice.js';
 import { openComposer } from './composerUi.js';
 
 const BARS = [
-  { id: 'emotion', icon: '💧', color: '#3b82f6' },
-  { id: 'buzzwords', icon: '📊', color: '#8b5cf6' },
-  { id: 'cringe', icon: '🦚', color: '#ec4899' },
-  { id: 'emojis', icon: '🚀', color: '#f59e0b' },
+  { id: 'emotion', icon: '💧', color: '#60a5fa' },
+  { id: 'buzzwords', icon: '📊', color: '#a78bfa' },
+  { id: 'cringe', icon: '🦚', color: '#f472b6' },
+  { id: 'emojis', icon: '🚀', color: '#fbbf24' },
 ];
 
 let modalEl = null;

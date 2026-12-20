@@ -5,6 +5,7 @@ import { declineContract } from './contracts.js';
 import { TOPICS, STYLES } from './data/postOptions.js';
 import { UPGRADES, TEAM_MEMBERS } from './data/shopItems.js';
 import { formatNum, setModalOpen, animateCounter, spawnStatDelta, updateOnboarding, syncWorldStrip, buildFeedCard, bindBackdropClose } from './uiJuice.js';
+import { applyRankTheme } from './uiTheme.js';
 
 export { formatNum };
 
@@ -69,7 +70,7 @@ export function updateHud(state) {
   const rank = getCurrentRank(state), next = getNextRank(state);
   if (rank.id !== cache.rankId) {
     cache.rankId = rank.id;
-    document.documentElement.style.setProperty('--accent', rank.accent);
+    cache.themeAccent = applyRankTheme(rank.id).accent;
     els['rank-label'].textContent = `Rang ${rank.id + 1} · ${rank.title}`;
   }
   if (cache.prevFollowers !== null && state.followers !== cache.prevFollowers) {

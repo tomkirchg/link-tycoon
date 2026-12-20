@@ -1,5 +1,6 @@
 import { DRAFT_STAGES } from './data/postOptions.js';
 import { getDraftProgress } from './postDraft.js';
+import { getRankTheme, UI_FONT_FAMILY } from './uiTheme.js';
 
 function drawStatBadge(ctx, cx, cy, text, bg, scale, width) {
   ctx.save();
@@ -7,10 +8,10 @@ function drawStatBadge(ctx, cx, cy, text, bg, scale, width) {
   ctx.scale(scale, scale);
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.roundRect(-width * 0.5, -12, width, 24, 12); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
   ctx.beginPath(); ctx.roundRect(-width * 0.5 + 2, -10, width - 4, 8, 5); ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 11px sans-serif';
+  ctx.font = `700 11px ${UI_FONT_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 0, 0.5);
@@ -20,6 +21,7 @@ function drawStatBadge(ctx, cx, cy, text, bg, scale, width) {
 export function drawDraftHud(ctx, w, state, time = 0) {
   const d = state.activeDraft;
   if (!d) return;
+  const theme = getRankTheme(state.rankIndex);
   const stg = DRAFT_STAGES[d.stageIndex] || DRAFT_STAGES[0];
   const bw = Math.min(360, w - 24);
   const bx = (w - bw) * 0.5;
@@ -30,34 +32,34 @@ export function drawDraftHud(ctx, w, state, time = 0) {
   ctx.save();
   ctx.textBaseline = 'middle';
 
-  // Frosted-glass pill container
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+  // Frosted-glass pill container matched to active office theme
+  ctx.fillStyle = theme.canvasPill;
   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
   ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, bw - 2, bh * 0.42, [13, 13, 4, 4]); ctx.fill();
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.46)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1.25;
   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.stroke();
 
   // Header
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 12px sans-serif';
+  ctx.fillStyle = '#eef2f8';
+  ctx.font = `750 12px ${UI_FONT_FAMILY}`;
   ctx.textAlign = 'left';
   ctx.fillText(`${stg.step} · ${stg.icon} ${stg.title}`, bx + 13, by + 18);
   ctx.textAlign = 'right';
-  ctx.fillStyle = d.waitingForStage ? '#fbbf24' : '#7dd3fc';
+  ctx.fillStyle = d.waitingForStage ? '#fbbf24' : theme.accent;
   ctx.fillText(d.waitingForStage ? '⏸️ Dosage' : `${Math.round(getDraftProgress(d) * 100)}%`, bx + bw - 13, by + 18);
 
   // 3-segment progress bar with diagonal shimmer on active stage
   const segW = (bw - 34) / 3;
   for (let i = 0; i < 3; i++) {
     const sx = bx + 13 + i * (segW + 4), sy = by + 29;
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.92)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
     ctx.beginPath(); ctx.roundRect(sx, sy, segW, 9, 4.5); ctx.fill();
     const fill = i < d.stageIndex ? 1 : i === d.stageIndex && !d.waitingForStage ? Math.min(1, d.stageElapsed / d.stageDuration) : 0;
     if (fill > 0) {
       const fw = Math.max(8, segW * fill);
-      ctx.fillStyle = i < d.stageIndex ? '#22c55e' : '#38bdf8';
+      ctx.fillStyle = i < d.stageIndex ? '#4ade80' : theme.accent;
       ctx.beginPath(); ctx.roundRect(sx, sy, fw, 9, 4.5); ctx.fill();
       if (i === d.stageIndex && !d.waitingForStage) {
         ctx.save();
@@ -73,7 +75,7 @@ export function drawDraftHud(ctx, w, state, time = 0) {
     }
   }
 
-  // Dynamically spaced Qualité, Hype, and Flow badges (never collide on narrow screens)
+  // Dynamically spaced Qualité, Hype, and Flow badges
   const flow = d.flowCombo || 0;
   const inner = bw - 26, yMid = by + 57;
   if (flow > 1) {
@@ -94,12 +96,12 @@ export function drawDraftHud(ctx, w, state, time = 0) {
   // Crisp high-contrast hint sub-pill
   if (hasPrompt) {
     const pw = bw - 24, px = bx + 12, py = by + 76, ph = 20;
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.52)';
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.15)';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
 
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = `700 11px ${UI_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.globalAlpha = 0.92 + 0.08 * Math.sin(time * 4.5);
     const hint = '✨ Clique les 🐛 / ⚡ pour booster ton post !';

@@ -18,7 +18,7 @@ function clearTimers() {
   if (gaugeRaf) { cancelAnimationFrame(gaugeRaf); gaugeRaf = 0; }
 }
 
-const scoreColor = (s) => (s >= 90 ? '#f59e0b' : s >= 76 ? '#16a34a' : s >= 58 ? '#2563eb' : s >= 40 ? '#d97706' : '#dc2626');
+const scoreColor = (s) => (s >= 90 ? '#fbbf24' : s >= 76 ? '#4ade80' : s >= 58 ? '#60a5fa' : s >= 40 ? '#fb923c' : '#f87171');
 
 function formatHintItem(h) {
   if (typeof h === 'string') return { text: h, ideal: h.includes('🎯') };
