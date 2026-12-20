@@ -1,0 +1,230 @@
+{
+  "playerName": "Alex Synergie",
+  "ranks": {
+    "0": {
+      "title": "Étudiant Paumé",
+      "office": "Chambre CROUS (9m²)"
+    },
+    "1": {
+      "title": "Stagiaire Café-Croissant",
+      "office": "Placard Open Space"
+    },
+    "2": {
+      "title": "Junior Disruptif",
+      "office": "Bureau Flex-Office"
+    },
+    "3": {
+      "title": "Consultant Senior Synergie",
+      "office": "Cabinet de Conseil"
+    },
+    "4": {
+      "title": "Growth Hacker Élite",
+      "office": "Loft Startup & Babyfoot"
+    },
+    "5": {
+      "title": "CEO Visionnaire",
+      "office": "Tour de Verre — 42e étage"
+    },
+    "6": {
+      "title": "Gourou Mind-Set Global",
+      "office": "Penthouse Dubaï-Sur-Seine"
+    },
+    "7": {
+      "title": "Roi du Monde",
+      "office": "Trône Orbital Doré"
+    }
+  },
+  "doctrines": {
+    "purist": {
+      "name": "Puriste Authentique",
+      "desc": "+4 créd./post · ×1.25 € · Égo ≤ 45% → +6 score · Style IA -10",
+      "noteAi": "🌿 Puriste -10 (IA)",
+      "noteLowEgo": "🌿 Puriste +6 · ×1.25 €",
+      "noteBase": "🌿 Puriste ×1.25 €"
+    },
+    "aislop": {
+      "name": "Usine à Slop IA",
+      "desc": "×1.35 portée · Rédac ×0.75 · IA/Listicle +8 score · -5 créd./post",
+      "noteBoost": "🤖 Slop IA +8 · ×1.35 portée",
+      "noteBase": "🤖 Slop IA ×1.35 portée"
+    },
+    "clash": {
+      "name": "Seigneur du Clash",
+      "desc": "Provoc +7 score · ×1.5 gains Clash · Série max ×5 · Shadowban ×0.72",
+      "noteProvoc": "⚔️ Clash +7 (Provoc)",
+      "noteBase": "⚔️ Seigneur du Clash"
+    }
+  },
+  "rivals": {
+    "leo_dropship": {
+      "name": "Léo DropShip",
+      "title": "Prince des Gourde-Funnels",
+      "twistLabel": "Score ≥ 58",
+      "taunt": "« Tu postes depuis le CROUS ? Moi je scale déjà des gourdes sur TikTok. »"
+    },
+    "chloe_latte": {
+      "name": "Chloé Café-Lait",
+      "title": "Reine des Carrousels Canva",
+      "twistLabel": "Score ≥ 65 · Hors Listicle",
+      "taunt": "« Mes slides pastel écrasent tes posts de stagiaire. Prouve-moi le contraire ! »"
+    },
+    "maxime_kpi": {
+      "name": "Maxime KPI",
+      "title": "Évangéliste Tableau Croisé",
+      "twistLabel": "Score ≥ 70 · Égo ≤ 55%",
+      "taunt": "« Ton taux d’engagement est inférieur à mon ROI matinal de 5h12. »"
+    },
+    "berenice_zen": {
+      "name": "Bérénice Mindfulness",
+      "title": "Coach Alignement B2B",
+      "twistLabel": "Score ≥ 75 · Émotion ≥ 55%",
+      "taunt": "« Respire, aligne tes chakras corporate… et regarde-moi te doubler. »"
+    },
+    "kevin_scale": {
+      "name": "Kévin Scale-Up",
+      "title": "Serial Founder 12M€ Seed",
+      "twistLabel": "Score ≥ 78 · Hors IA",
+      "taunt": "« J’ai levé 12M€ avec 3 slides IA. Montre-moi un vrai post viral ! »"
+    },
+    "vicomte_dubai": {
+      "name": "Vicomte Dubaï",
+      "title": "Mentor Masterclass Dorée",
+      "twistLabel": "Score ≥ 82 · Méga-Thread",
+      "taunt": "« Tu parles mindset en classe éco, moi je close en Lamborghini. »"
+    },
+    "jean_elon": {
+      "name": "Jean-Elon Synergie",
+      "title": "Empereur de l’Algorithme",
+      "twistLabel": "Score ≥ 86 · 0 Bug",
+      "taunt": "« L’algorithme, c’est moi. Bat mon score ou quitte l’orbite ! »"
+    }
+  },
+  "rivalResults": {
+    "won": "⚔️ {name} écrasé ({score}/{target}) ! +{stolen} abonnés volés & +{cash} € !",
+    "lost": "😈 {name} résiste ({hint}) ! Retente ta chance !",
+    "twistFailed": "Contrainte ratée ({twist})",
+    "scoreNeeded": "{score}/{target} requis · {twist}",
+    "scoreNeededSimple": "{score}/{target} requis"
+  },
+  "contracts": {
+    "sponsors": {
+      "saas_cloud": "CloudSynergie SaaS",
+      "hustle_fuel": "HustleFuel Energy",
+      "rh_zen": "Agence RH Bienveillance+",
+      "ai_copilot": "PromptMaster Pro",
+      "kpi_watch": "KPI-Watch Suisse",
+      "b2b_summit": "Sommet B2B Paris"
+    },
+    "reqDefault": "Score ≥ {minScore}/100",
+    "reqStyle": "Style {icon} {label} · Score ≥ {minScore}",
+    "reqTopic": "Sujet {icon} {label} · Score ≥ {minScore}",
+    "reqClean": "Égo ≤ {maxCringe}% · Score ≥ {minScore}",
+    "completed": "🤝 Contrat {sponsor} validé ! +{cash} € · +{cred} Crédibilité"
+  },
+  "achievements": {
+    "first_post": {
+      "title": "Premier Bullshit",
+      "desc": "Publier ton premier post CorpoNet"
+    },
+    "viral_90": {
+      "title": "Plume Légendaire",
+      "desc": "Obtenir un score ≥ 90/100"
+    },
+    "flop_king": {
+      "title": "Gênance Assumée",
+      "desc": "Survivre à un flop (< 40/100)"
+    },
+    "combos_8": {
+      "title": "Alchimiste du Buzz",
+      "desc": "Découvrir 8 combinaisons"
+    },
+    "team_3": {
+      "title": "Manager Agile",
+      "desc": "Recruter 3 membres dans le bureau"
+    },
+    "rich_10k": {
+      "title": "Scalable & Rentable",
+      "desc": "Cumuler 10 000 € de trésorerie"
+    },
+    "boss_hunter": {
+      "title": "Boss Hunter",
+      "desc": "Vaincre un Rival en Clash CorpoNet"
+    },
+    "redemption_arc": {
+      "title": "Redemption Arc",
+      "desc": "Lever un Shadowban par la sobriété"
+    },
+    "sponsor_star": {
+      "title": "Sponsor Star",
+      "desc": "Valider 3 contrats sponsors"
+    },
+    "flow_master": {
+      "title": "Flow Master",
+      "desc": "Atteindre un Flow ×3 en rédaction"
+    },
+    "crunch_addict": {
+      "title": "Crunch Addict",
+      "desc": "Activer le Mode Crunch sur un sprint final"
+    },
+    "doctrinaire": {
+      "title": "Doctrinaire",
+      "desc": "Lancer une Nouvelle Partie+ avec Doctrine"
+    },
+    "ceo_rank": {
+      "title": "CEO Visionnaire",
+      "desc": "Atteindre le rang CEO Visionnaire",
+      "hiddenTitle": "Palier Mystère (Rang 6)",
+      "hiddenDesc": "Atteindre le Rang 6"
+    },
+    "king": {
+      "title": "Roi du Monde",
+      "desc": "Atteindre 1 000 000 abonnés",
+      "hiddenTitle": "Palier Ultime (Rang 8)",
+      "hiddenDesc": "Atteindre 1 000 000 abonnés"
+    }
+  },
+  "judges": {
+    "0": {
+      "name": "Gourou Growth",
+      "high": "Masterclass absolue ! Mon tunnel de vente en pleure de joie.",
+      "mid": "Bon potentiel de conversion, ajoute un PDF gratuit la prochaine fois.",
+      "low": "Zéro scalabilité. On dirait un post écrit par un humain normal."
+    },
+    "1": {
+      "name": "Algo CorpoNet",
+      "high": "Temps de lecture optimal ! Je propulse ça dans 100% des fils.",
+      "mid": "Engagement correct, mais ça manque un peu de sauts de ligne.",
+      "low": "Shadowban immédiat. Trop peu de buzzwords détectés."
+    },
+    "2": {
+      "name": "DRH Magazine",
+      "high": "Quelle résilience ! On veut en faire un séminaire de 3 jours.",
+      "mid": "Très bienveillant, nos stagiaires ont liké par obligation.",
+      "low": "Un peu trop honnête pour notre culture d’entreprise."
+    },
+    "3": {
+      "name": "Ex-Collègue",
+      "high": "Je suis dégoûté… même mon patron vient de te reposter.",
+      "mid": "Toujours aussi gênant, mais les gens adorent visiblement.",
+      "low": "Haha quel flop monumental, j’ai fait une capture d’écran !"
+    }
+  },
+  "viralTiers": {
+    "legendary": "👑 POST LÉGENDAIRE",
+    "mega": "🚀 MÉGA-BUZZ",
+    "viral": "🔥 VIRAL",
+    "ok": "😐 TIÈDE",
+    "flop": "💀 FLOP GÊNANT"
+  },
+  "combo": {
+    "ok": "Correct",
+    "great": "Combo Génial 🔥",
+    "bad": "Flop de Style 😬",
+    "fatigueSuffix": "{label} (Fatigue Algo 🔄)"
+  },
+  "sliderSummary": {
+    "perfect": "Dosage parfait 🎯",
+    "good": "Dosage correct",
+    "adjust": "Dosage à ajuster"
+  }
+}

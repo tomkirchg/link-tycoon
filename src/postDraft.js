@@ -5,6 +5,7 @@ import { getTeamSlotCoords } from './teamRenderer.js';
 import { spawnDevBubble } from './particles.js';
 import { playBubblePop } from './audio.js';
 import { tickDraftTargets, hitDraftTarget, expireStageBugs } from './draftTargets.js';
+import { t } from './i18n.js';
 
 const TEAM_BY_ID = new Map(TEAM_MEMBERS.map((m) => [m.id, m]));
 
@@ -39,10 +40,10 @@ export function startDraft(config, state) {
 
 export function toggleDraftCrunch(state) {
   const d = state.activeDraft;
-  if (!d) return { ok: false, reason: 'Aucun brouillon actif' };
-  if (d.stageIndex < (d.totalStages || 3) - 1) return { ok: false, reason: 'Étape finale uniquement' };
-  if (d.crunch) return { ok: false, reason: 'Crunch déjà actif !' };
-  if (state.energy < 12) return { ok: false, reason: 'Il faut 12 ⚡ pour le Crunch !' };
+  if (!d) return { ok: false, reason: t('ui.toasts.crunchNoDraft') };
+  if (d.stageIndex < (d.totalStages || 3) - 1) return { ok: false, reason: t('ui.toasts.crunchFinalOnly') };
+  if (d.crunch) return { ok: false, reason: t('ui.toasts.crunchAlready') };
+  if (state.energy < 12) return { ok: false, reason: t('ui.toasts.crunchNoEnergy') };
   state.energy -= 12;
   d.crunch = true;
   return { ok: true };

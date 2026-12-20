@@ -1,17 +1,17 @@
-import { DRAFT_STAGES } from './data/postOptions.js';
+import { DRAFT_STAGES, getStageStepNames } from './data/postOptions.js';
 import { toggleDraftCrunch } from './postDraft.js';
 import * as audio from './audio.js';
 import { setModalOpen } from './uiJuice.js';
+import { t } from './i18n.js';
 
-const STEP_NAMES = ['Fond', 'Forme', 'Algo'];
 let modalEl = null, onConfirmCb = null, currentStage = null, stateRef = null;
 let values = {}, crunchEnabled = false;
 
 function renderStepper(stageIndex, isSingle) {
   const el = document.getElementById('stage-stepper');
   if (!el) return;
-  if (isSingle) { el.innerHTML = '<div class="step-node active"><span class="step-dot">⚡</span><span>Hot Take Express (1/1)</span></div>'; return; }
-  el.innerHTML = STEP_NAMES.map((name, i) => {
+  if (isSingle) { el.innerHTML = `<div class="step-node active"><span class="step-dot">⚡</span><span>${t('ui.stage.hotTakeStepper')}</span></div>`; return; }
+  el.innerHTML = getStageStepNames().map((name, i) => {
     const cls = i < stageIndex ? 'done' : i === stageIndex ? 'active' : '';
     const line = i < 2 ? `<div class="step-line ${i < stageIndex ? 'done' : ''}"></div>` : '';
     return `<div class="step-node ${cls}"><span class="step-dot">${i < stageIndex ? '✓' : i + 1}</span><span>${name}</span></div>${line}`;
@@ -21,9 +21,9 @@ function renderStepper(stageIndex, isSingle) {
 function hintTagFor(rec, sliderId) {
   const h = Array.isArray(rec?.sliderHints) ? rec.sliderHints.find((x) => x.id === sliderId) : null;
   if (!h?.status) return '';
-  if (h.status === 'ideal') return '<span class="slider-hint-tag hint-ideal">🎯 Zone idéale</span>';
-  if (h.status === 'low') return '<span class="slider-hint-tag hint-low">⬆️ Monter</span>';
-  return '<span class="slider-hint-tag hint-high">⬇️ Baisser</span>';
+  if (h.status === 'ideal') return `<span class="slider-hint-tag hint-ideal">${t('ui.stage.hintIdeal')}</span>`;
+  if (h.status === 'low') return `<span class="slider-hint-tag hint-low">${t('ui.stage.hintLow')}</span>`;
+  return `<span class="slider-hint-tag hint-high">${t('ui.stage.hintHigh')}</span>`;
 }
 
 function renderValues() {
@@ -84,11 +84,11 @@ export function openStageModal(state) {
 
   const isSingle = d.totalStages === 1 || d.formatId === 'hottake';
   renderStepper(d.stageIndex, isSingle);
-  document.getElementById('stage-badge').textContent = isSingle ? 'Express 1/1' : currentStage.step;
+  document.getElementById('stage-badge').textContent = isSingle ? t('ui.stage.expressBadge') : currentStage.step;
   document.getElementById('stage-title').textContent = `${currentStage.icon} ${currentStage.title}`;
   document.getElementById('stage-subtitle').textContent = currentStage.subtitle;
-  document.getElementById('stage-live-stats').textContent = `💡 Qualité : ${d.qualityPts}  ·  🔥 Hype : ${d.hypePts}`;
-  document.getElementById('btn-stage-confirm').textContent = isSingle ? '⚡ Publier Hot Take' : currentStage.cta;
+  document.getElementById('stage-live-stats').textContent = t('ui.stage.liveStats', { q: d.qualityPts, h: d.hypePts });
+  document.getElementById('btn-stage-confirm').textContent = isSingle ? t('ui.stage.publishHotTake') : currentStage.cta;
 
   const rec = (state.discoveredCombos || {})[`${d.config.topicId}__${d.config.styleId}`];
   const box = document.getElementById('stage-sliders-box');
@@ -100,7 +100,7 @@ export function openStageModal(state) {
   } else {
     box.innerHTML = currentStage.sliders.map((s) => {
       const pinV = rec?.bestSliders?.[s.id];
-      const pin = pinV !== undefined ? `<span class="slider-pin" style="left:${pinV}%" title="Meilleur dosage : ${pinV}%"></span>` : '';
+      const pin = pinV !== undefined ? `<span class="slider-pin" style="left:${pinV}%" title="${t('ui.stage.bestMixTitle', { val: pinV })}"></span>` : '';
       return `<label class="slider-row"><span class="slider-label-col"><span>${s.icon} ${s.label}</span>${hintTagFor(rec, s.id)}</span><div class="slider-track-wrap">${pin}<input class="studio-range" type="range" id="stg-${s.id}" min="0" max="100" value="${values[s.id]}" /></div><strong id="stg-val-${s.id}" class="num">${values[s.id]}%</strong></label>`;
     }).join('');
     currentStage.sliders.forEach((s) => document.getElementById(`stg-${s.id}`).addEventListener('input', (e) => handleSlide(s.id, e.target.value)));
@@ -114,12 +114,13 @@ export function openStageModal(state) {
     crunchWrap.classList.toggle('crunch-active', showCrunch && crunchEnabled);
     if (showCrunch) {
       const can = state.energy >= 12 || d.crunch;
-      crunchWrap.innerHTML = `<label class="crunch-label"><input type="checkbox" id="chk-crunch" ${crunchEnabled ? 'checked' : ''} ${can ? '' : 'disabled'} /><span>🔥 Mode Crunch (-12⚡) : Vitesse ×2 &amp; Crit +, mais Bugs ×2 !</span></label><span id="crunch-status" class="muted">${crunchEnabled ? 'ACTIF' : can ? 'Dispo' : 'Énergie faible'}</span>`;
+      const stTxt = crunchEnabled ? t('ui.stage.crunchActive') : can ? t('ui.stage.crunchAvail') : t('ui.stage.crunchLowEnergy');
+      crunchWrap.innerHTML = `<label class="crunch-label"><input type="checkbox" id="chk-crunch" ${crunchEnabled ? 'checked' : ''} ${can ? '' : 'disabled'} /><span>${t('ui.stage.crunchLabel')}</span></label><span id="crunch-status" class="muted">${stTxt}</span>`;
       document.getElementById('chk-crunch')?.addEventListener('change', (e) => {
         crunchEnabled = e.target.checked;
         crunchWrap.classList.toggle('crunch-active', crunchEnabled);
         const st = document.getElementById('crunch-status');
-        if (st) st.textContent = crunchEnabled ? 'ACTIF' : 'Dispo';
+        if (st) st.textContent = crunchEnabled ? t('ui.stage.crunchActive') : t('ui.stage.crunchAvail');
         audio.playClick?.();
       });
     }
@@ -137,5 +138,6 @@ export function openStageModal(state) {
   setModalOpen(modalEl, true);
 }
 
+export function refreshStageModal() { if (isStageModalOpen() && stateRef) openStageModal(stateRef); }
 export function closeStageModal() { setModalOpen(modalEl, false); }
 export function isStageModalOpen() { return Boolean(modalEl && !modalEl.classList.contains('hidden')); }

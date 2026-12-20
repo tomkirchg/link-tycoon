@@ -8,10 +8,11 @@ import { drawParticles } from './particles.js';
 import { drawDraftHud } from './draftHud.js';
 import { drawFxOverlay, triggerRankUpFx } from './fxOverlay.js';
 import { getRankTheme, UI_FONT_FAMILY } from './uiTheme.js';
+import { getLang } from './i18n.js';
 
 export { getMugAnchor, triggerRankUpFx };
 
-const _badge = { rankId: -1, teamCount: -1, text: '', width: 200 };
+const _badge = { rankId: -1, teamCount: -1, lang: '', text: '', width: 200 };
 
 export function resizeCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
@@ -23,11 +24,13 @@ export function resizeCanvas(canvas) {
 
 function drawOfficeBadge(ctx, h, rank, teamCount) {
   const theme = getRankTheme(rank.id);
+  const lang = getLang();
   ctx.save();
   ctx.font = `700 11.5px ${UI_FONT_FAMILY}`;
-  if (_badge.rankId !== rank.id || _badge.teamCount !== teamCount) {
+  if (_badge.rankId !== rank.id || _badge.teamCount !== teamCount || _badge.lang !== lang) {
     _badge.rankId = rank.id;
     _badge.teamCount = teamCount;
+    _badge.lang = lang;
     _badge.text = `${rank.office} · 🧑‍💼 ${teamCount}`;
     _badge.width = Math.min(268, Math.max(176, Math.ceil(ctx.measureText(_badge.text).width) + 46));
   }

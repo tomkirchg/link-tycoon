@@ -1,19 +1,25 @@
 import { pickAlgoPatch } from './data/events.js';
+import { t } from './i18n.js';
 
-export const RANKS = [
-  { id: 0, title: 'Étudiant Paumé', minFollowers: 0, rent: 0, office: 'Chambre CROUS (9m²)', accent: '#3b82f6' },
-  { id: 1, title: 'Stagiaire Café-Croissant', minFollowers: 150, rent: 20, office: 'Placard Open Space', accent: '#0ea5e9' },
-  { id: 2, title: 'Junior Disruptif', minFollowers: 1000, rent: 85, office: 'Bureau Flex-Office', accent: '#6366f1' },
-  { id: 3, title: 'Consultant Senior Synergie', minFollowers: 5000, rent: 320, office: 'Cabinet de Conseil', accent: '#8b5cf6' },
-  { id: 4, title: 'Growth Hacker Élite', minFollowers: 20000, rent: 1100, office: 'Loft Startup & Babyfoot', accent: '#ec4899' },
-  { id: 5, title: 'CEO Visionnaire', minFollowers: 80000, rent: 4200, office: 'Tour de Verre — 42e étage', accent: '#f59e0b' },
-  { id: 6, title: 'Gourou Mind-Set Global', minFollowers: 300000, rent: 14000, office: 'Penthouse Dubaï-Sur-Seine', accent: '#eab308' },
-  { id: 7, title: 'Roi du Monde', minFollowers: 1000000, rent: 42000, office: 'Trône Orbital Doré', accent: '#fbbf24' },
+const RANK_DEFS = [
+  { id: 0, minFollowers: 0, rent: 0, accent: '#3b82f6' },
+  { id: 1, minFollowers: 150, rent: 20, accent: '#0ea5e9' },
+  { id: 2, minFollowers: 1000, rent: 85, accent: '#6366f1' },
+  { id: 3, minFollowers: 5000, rent: 320, accent: '#8b5cf6' },
+  { id: 4, minFollowers: 20000, rent: 1100, accent: '#ec4899' },
+  { id: 5, minFollowers: 80000, rent: 4200, accent: '#f59e0b' },
+  { id: 6, minFollowers: 300000, rent: 14000, accent: '#eab308' },
+  { id: 7, minFollowers: 1000000, rent: 42000, accent: '#fbbf24' },
 ];
+
+export const RANKS = RANK_DEFS.map((r) => Object.defineProperties({ ...r }, {
+  title: { enumerable: true, get: () => t(`world.ranks.${r.id}.title`) },
+  office: { enumerable: true, get: () => t(`world.ranks.${r.id}.office`) },
+}));
 
 export function createInitialState() {
   return {
-    playerName: 'Alex Synergie', followers: 0, money: 50, energy: 100, maxEnergy: 100,
+    playerName: t('world.playerName'), followers: 0, money: 50, energy: 100, maxEnergy: 100,
     week: 1, rankIndex: 0, typingTimer: 0, postsCount: 0, feed: [],
     coffeeCost: 5, passiveFollowersPerWeek: 0, passiveMoneyPerWeek: 10, weeklyEnergyRefill: 45,
     qualityBonus: 0, reachMultiplier: 1, moneyMultiplier: 1,
@@ -121,9 +127,9 @@ export function advanceWeek(state) {
 }
 
 export function drinkCoffee(state) {
-  if (state.energy >= state.maxEnergy) return { ok: false, reason: 'Déjà survolté !' };
+  if (state.energy >= state.maxEnergy) return { ok: false, reason: t('ui.toasts.coffeeFull') };
   const cost = getCoffeeCost(state);
-  if (state.money < cost) return { ok: false, reason: `Pas assez d'euros (${cost} €)` };
+  if (state.money < cost) return { ok: false, reason: t('ui.toasts.coffeeNoMoney', { cost }) };
   state.money -= cost;
   state.energy = Math.min(state.maxEnergy, state.energy + 35);
   state.coffeesThisWeek = (state.coffeesThisWeek || 0) + 1;

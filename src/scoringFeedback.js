@@ -1,13 +1,14 @@
 import { JUDGES } from './data/synergies.js';
 import { SLIDERS } from './data/postOptions.js';
 import { getDoctrine } from './data/doctrines.js';
+import { t } from './i18n.js';
 
 export function getViralTier(score) {
-  if (score >= 90) return { id: 'legendary', label: '👑 POST LÉGENDAIRE', mult: 4.8 };
-  if (score >= 76) return { id: 'mega', label: '🚀 MÉGA-BUZZ', mult: 2.7 };
-  if (score >= 58) return { id: 'viral', label: '🔥 VIRAL', mult: 1.4 };
-  if (score >= 40) return { id: 'ok', label: '😐 TIÈDE', mult: 0.52 };
-  return { id: 'flop', label: '💀 FLOP GÊNANT', mult: 0.16 };
+  if (score >= 90) return { id: 'legendary', label: t('world.viralTiers.legendary'), mult: 4.8 };
+  if (score >= 76) return { id: 'mega', label: t('world.viralTiers.mega'), mult: 2.7 };
+  if (score >= 58) return { id: 'viral', label: t('world.viralTiers.viral'), mult: 1.4 };
+  if (score >= 40) return { id: 'ok', label: t('world.viralTiers.ok'), mult: 0.52 };
+  return { id: 'flop', label: t('world.viralTiers.flop'), mult: 0.16 };
 }
 
 export function buildReviews(score) {
@@ -32,34 +33,33 @@ export function buildSliderHints(actual, ideal, activeKeys = null) {
 export function evaluatePatchEffect(patch, config, format) {
   const out = { scoreDelta: 0, reachMult: 1, credDelta: 0, note: '' };
   if (!patch) return out;
-  const st = config.styleId;
-  const sl = config.sliders || {};
-  const fid = format.id;
+  const st = config.styleId, sl = config.sliders || {}, fid = format.id;
+  const pn = (kind) => t(`events.patches.${patch.id}.note${kind}`);
 
   if (patch.id === 'video_boom') {
-    if (st === 'story' || st === 'humble') { out.scoreDelta = 7; out.note = 'Patch +7'; }
-    else if (st === 'listicle') { out.scoreDelta = -7; out.note = 'Patch -7'; }
+    if (st === 'story' || st === 'humble') { out.scoreDelta = 7; out.note = pn('Buff'); }
+    else if (st === 'listicle') { out.scoreDelta = -7; out.note = pn('Nerf'); }
   } else if (patch.id === 'ai_crackdown') {
-    if (st === 'ai_gen') { out.scoreDelta = -12; out.note = 'Chasse IA -12'; }
-    else if (st === 'story' || (sl.emotion ?? 50) >= 60) { out.scoreDelta = 8; out.note = 'Humain +8'; }
+    if (st === 'ai_gen') { out.scoreDelta = -12; out.note = pn('Nerf'); }
+    else if (st === 'story' || (sl.emotion ?? 50) >= 60) { out.scoreDelta = 8; out.note = pn('Buff'); }
   } else if (patch.id === 'clash_boost') {
-    if (st === 'provoc') { out.scoreDelta = 8; out.reachMult = 1.25; out.note = 'Prime Clash +8'; }
-    else if (st === 'corpo') { out.scoreDelta = -7; out.note = 'Corpo -7'; }
+    if (st === 'provoc') { out.scoreDelta = 8; out.reachMult = 1.25; out.note = pn('Buff'); }
+    else if (st === 'corpo') { out.scoreDelta = -7; out.note = pn('Nerf'); }
   } else if (patch.id === 'b2b_serious') {
-    if (st === 'corpo' || st === 'listicle') { out.scoreDelta = 7; out.note = 'B2B +7'; }
-    else if ((sl.cringe ?? 50) >= 70) { out.scoreDelta = -10; out.note = 'Égo -10'; }
+    if (st === 'corpo' || st === 'listicle') { out.scoreDelta = 7; out.note = pn('Buff'); }
+    else if ((sl.cringe ?? 50) >= 70) { out.scoreDelta = -10; out.note = pn('Nerf'); }
   } else if (patch.id === 'emoji_flood') {
-    if ((sl.emojis ?? 50) >= 65) { out.scoreDelta = 7; out.note = 'Emojis +7'; }
-    else if ((sl.emojis ?? 50) <= 30) { out.scoreDelta = -6; out.note = 'Sec -6'; }
+    if ((sl.emojis ?? 50) >= 65) { out.scoreDelta = 7; out.note = pn('Buff'); }
+    else if ((sl.emojis ?? 50) <= 30) { out.scoreDelta = -6; out.note = pn('Nerf'); }
   } else if (patch.id === 'authenticity') {
-    if ((sl.cringe ?? 50) <= 40) { out.scoreDelta = 8; out.credDelta = 4; out.note = 'Authentique +8'; }
-    else if (st === 'humble') { out.scoreDelta = -7; out.note = 'Humble -7'; }
+    if ((sl.cringe ?? 50) <= 40) { out.scoreDelta = 8; out.credDelta = 4; out.note = pn('Buff'); }
+    else if (st === 'humble') { out.scoreDelta = -7; out.note = pn('Nerf'); }
   } else if (patch.id === 'longform_love') {
-    if (fid === 'thread') { out.scoreDelta = 9; out.reachMult = 1.2; out.note = 'Thread +9'; }
-    else if (fid === 'hottake') { out.scoreDelta = -6; out.note = 'Hot Take -6'; }
+    if (fid === 'thread') { out.scoreDelta = 9; out.reachMult = 1.2; out.note = pn('Buff'); }
+    else if (fid === 'hottake') { out.scoreDelta = -6; out.note = pn('Nerf'); }
   } else if (patch.id === 'hype_frenzy') {
-    if (fid === 'hottake') { out.scoreDelta = 9; out.reachMult = 1.25; out.note = 'Hot Take +9'; }
-    else if ((sl.buzzwords ?? 50) >= 70) { out.scoreDelta = -8; out.note = 'Jargon -8'; }
+    if (fid === 'hottake') { out.scoreDelta = 9; out.reachMult = 1.25; out.note = pn('Buff'); }
+    else if ((sl.buzzwords ?? 50) >= 70) { out.scoreDelta = -8; out.note = pn('Nerf'); }
   }
   return out;
 }
@@ -68,24 +68,20 @@ export function evaluateDoctrineEffect(doctrineId, config) {
   const doc = getDoctrine(doctrineId);
   const out = { scoreDelta: 0, reachMult: 1, moneyMult: 1, credDelta: 0, shadowbanMult: 0.48, maxStreak: 4, note: '' };
   if (!doc) return out;
-  const st = config.styleId;
-  const cringe = config.sliders?.cringe ?? 50;
-  out.reachMult = doc.reachMult;
-  out.moneyMult = doc.moneyMult;
-  out.credDelta = doc.credPerPost;
-  out.shadowbanMult = doc.shadowbanMult;
-  out.maxStreak = doc.maxStreak;
+  const st = config.styleId, cringe = config.sliders?.cringe ?? 50;
+  out.reachMult = doc.reachMult; out.moneyMult = doc.moneyMult; out.credDelta = doc.credPerPost;
+  out.shadowbanMult = doc.shadowbanMult; out.maxStreak = doc.maxStreak;
 
   if (doc.id === 'purist') {
     if (cringe <= 45) out.scoreDelta += doc.lowEgoBonus;
     if (st === 'ai_gen') out.scoreDelta += doc.aiPenalty;
-    out.note = st === 'ai_gen' ? '🌿 Puriste -10 (IA)' : cringe <= 45 ? '🌿 Puriste +6 · ×1.25 €' : '🌿 Puriste ×1.25 €';
+    out.note = st === 'ai_gen' ? t('world.doctrines.purist.noteAi') : cringe <= 45 ? t('world.doctrines.purist.noteLowEgo') : t('world.doctrines.purist.noteBase');
   } else if (doc.id === 'aislop') {
     if (st === 'ai_gen' || st === 'listicle') out.scoreDelta += doc.slopBonus;
-    out.note = st === 'ai_gen' || st === 'listicle' ? '🤖 Slop IA +8 · ×1.35 portée' : '🤖 Slop IA ×1.35 portée';
+    out.note = st === 'ai_gen' || st === 'listicle' ? t('world.doctrines.aislop.noteBoost') : t('world.doctrines.aislop.noteBase');
   } else if (doc.id === 'clash') {
     if (st === 'provoc') out.scoreDelta += doc.provocBonus;
-    out.note = st === 'provoc' ? '⚔️ Clash +7 (Provoc)' : '⚔️ Seigneur du Clash';
+    out.note = st === 'provoc' ? t('world.doctrines.clash.noteProvoc') : t('world.doctrines.clash.noteBase');
   }
   return out;
 }

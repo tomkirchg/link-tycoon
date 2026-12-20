@@ -4,6 +4,7 @@ import { formatNum, bindBackdropClose, setModalOpen } from './uiJuice.js';
 import { updateHud, showToast } from './hud.js';
 import { flushSave } from './storage.js';
 import * as audio from './audio.js';
+import { t } from './i18n.js';
 
 let modalEl = null, activeTab = 'upgrades', onChangeCb = null, currentStateRef = null, lastBoughtId = null;
 
@@ -16,10 +17,10 @@ function countTabAffordable(items, ownedIds, state) {
 
 function buildDeltaTags(item) {
   const tags = [];
-  if (item.salary) tags.push(`<span class="status-chip chip-warn">💸 -${formatNum(item.salary)} €/sem</span>`);
+  if (item.salary) tags.push(`<span class="status-chip chip-warn">${t('ui.shopUi.salaryChip', { amount: formatNum(item.salary) })}</span>`);
   if (item.credDelta) {
     const pos = item.credDelta > 0;
-    tags.push(`<span class="status-chip ${pos ? 'chip-good' : 'chip-warn'}">🛡️ ${pos ? '+' : ''}${item.credDelta} Créd.</span>`);
+    tags.push(`<span class="status-chip ${pos ? 'chip-good' : 'chip-warn'}">${t('ui.shopUi.credChip', { sign: pos ? '+' : '', delta: item.credDelta })}</span>`);
   }
   return tags.length ? `<div class="shop-deltas">${tags.join('')}</div>` : '';
 }
@@ -27,9 +28,11 @@ function buildDeltaTags(item) {
 function renderItem(item, state, owned, locked) {
   const inDebt = (state.money || 0) < 0;
   const canBuy = !owned && !locked && !inDebt && state.money >= item.cost;
-  const btnText = owned ? (activeTab === 'team' ? '✅ Recruté' : '✅ Acquis') : locked ? `🔒 Rang ${item.minRank + 1}` : `${formatNum(item.cost)} €`;
+  const btnText = owned
+    ? (activeTab === 'team' ? t('ui.shopUi.hired') : t('ui.shopUi.owned'))
+    : locked ? t('ui.common.rankLocked', { rank: item.minRank + 1 }) : t('ui.hud.currency', { amount: formatNum(item.cost) });
   const shimmer = item.id === lastBoughtId ? 'just-bought' : '';
-  const fireBtn = activeTab === 'team' && owned ? `<button type="button" class="btn-fire" data-fire-id="${item.id}">🚪 Licencier</button>` : '';
+  const fireBtn = activeTab === 'team' && owned ? `<button type="button" class="btn-fire" data-fire-id="${item.id}">${t('ui.shopUi.fireBtn')}</button>` : '';
   return `<div class="shop-item ${owned ? 'owned' : ''} ${locked ? 'locked' : ''} ${shimmer}">
     <div class="shop-info">
       <strong>${item.icon} ${item.name}</strong>
@@ -51,16 +54,16 @@ function renderShop(state) {
   const upTab = document.getElementById('tab-upgrades'), tmTab = document.getElementById('tab-team');
   upTab.classList.toggle('active', activeTab === 'upgrades');
   tmTab.classList.toggle('active', activeTab === 'team');
-  upTab.innerHTML = `💻 Matériel & Business${upAff > 0 ? ` <span class="tab-badge">${upAff}</span>` : ''}`;
-  tmTab.innerHTML = `👥 Équipe au Bureau${tmAff > 0 ? ` <span class="tab-badge">${tmAff}</span>` : ''}`;
+  upTab.innerHTML = `${t('ui.shopUi.tabUpgrades')}${upAff > 0 ? ` <span class="tab-badge">${upAff}</span>` : ''}`;
+  tmTab.innerHTML = `${t('ui.shopUi.tabTeam')}${tmAff > 0 ? ` <span class="tab-badge">${tmAff}</span>` : ''}`;
 
   const inDebt = (state.money || 0) < 0;
   const balEl = document.getElementById('shop-balance');
   balEl.classList.toggle('in-debt', inDebt);
-  const salaryTxt = state.teamSalaries ? ` · Salaires : -${formatNum(state.teamSalaries)} €/sem` : '';
+  const salaries = state.teamSalaries ? t('ui.shopUi.salariesPart', { amount: formatNum(state.teamSalaries) }) : '';
   balEl.textContent = inDebt
-    ? `⛔ Compte à découvert (${formatNum(state.money)} €) — rembourse ta dette avant d’acheter !${salaryTxt}`
-    : `💶 ${formatNum(state.money)} € · Passif : +${formatNum(state.passiveFollowersPerWeek)} 👥 / +${formatNum(state.passiveMoneyPerWeek)} €/sem${salaryTxt}`;
+    ? t('ui.shopUi.balanceDebt', { money: formatNum(state.money), salaries })
+    : t('ui.shopUi.balanceNormal', { money: formatNum(state.money), followers: formatNum(state.passiveFollowersPerWeek), moneyWeek: formatNum(state.passiveMoneyPerWeek), salaries });
 
   const list = activeTab === 'upgrades' ? UPGRADES : TEAM_MEMBERS;
   const ownedSet = new Set(activeTab === 'upgrades' ? state.ownedUpgrades : state.hiredTeam);
@@ -72,7 +75,7 @@ function renderShop(state) {
 
   let html = unlocked.map((i) => renderItem(i, state, ownedSet.has(i.id), false)).join('');
   if (locked.length) {
-    html += '<div class="shop-divider">🔒 Prochains paliers</div>' +
+    html += `<div class="shop-divider">${t('ui.shopUi.lockedDivider')}</div>` +
       locked.map((i) => renderItem(i, state, false, true)).join('');
   }
   container.innerHTML = html;
@@ -99,13 +102,13 @@ export function initShopUi(onChange) {
         renderShop(currentStateRef);
         updateHud(currentStateRef);
         flushSave(currentStateRef);
-        showToast(`🚪 Licencié : ${res.member?.name || fireBtn.dataset.fireId}`, 'info');
+        showToast(t('ui.shopUi.firedToast', { name: res.member?.name || fireBtn.dataset.fireId }), 'info');
       }
       return;
     }
     const btn = e.target.closest('.btn-buy');
     if (!btn || btn.disabled || !currentStateRef) return;
-    if ((currentStateRef.money || 0) < 0) return showToast('⛔ Rembourse ta dette avant d’acheter !', 'warn');
+    if ((currentStateRef.money || 0) < 0) return showToast(t('ui.shopUi.debtToast'), 'warn');
     const id = btn.dataset.id;
     const res = activeTab === 'upgrades' ? buyUpgrade(currentStateRef, id) : hireMember(currentStateRef, id);
     if (res.ok) {
@@ -125,5 +128,6 @@ export function openShop(state) {
   setModalOpen(modalEl, true);
 }
 
+export function refreshShop() { if (isShopOpen() && currentStateRef) renderShop(currentStateRef); }
 export function closeShop() { setModalOpen(modalEl, false); }
 export function isShopOpen() { return Boolean(modalEl && !modalEl.classList.contains('hidden')); }

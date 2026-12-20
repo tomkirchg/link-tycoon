@@ -1,7 +1,11 @@
 import { TOPICS, HOOKS, STYLES, POST_FORMATS } from './data/postOptions.js';
+import { getTrendLabel, getAlgoPatch } from './data/events.js';
+import { localizeRival } from './rivals.js';
+import { getContractSponsor, getContractRequirement } from './contracts.js';
 import * as audio from './audio.js';
 import { bindBackdropClose, setModalOpen } from './uiJuice.js';
 import { openPostReader, closeReader, isReaderOpen } from './juryRevealUi.js';
+import { t } from './i18n.js';
 
 export { openPostReader, closeReader };
 
@@ -30,11 +34,12 @@ function buildGrids() {
   const disc = stateRef.discoveredCombos || {}, trendId = stateRef.activeTrend?.topicId;
   document.getElementById('composer-formats').innerHTML = POST_FORMATS.map((f) => {
     const locked = stateRef.rankIndex < f.minRank, disabled = locked || stateRef.energy < f.energyCost;
-    return `<button type="button" class="format-card" data-format="${f.id}" title="${f.desc}" ${disabled ? 'disabled' : ''}><strong>${f.icon} ${f.label}</strong><span class="format-meta">${locked ? `🔒 Rang ${f.minRank + 1}` : `${f.energyCost}⚡ · ×${f.followersMult} portée`}</span></button>`;
+    const meta = locked ? t('ui.common.rankLocked', { rank: f.minRank + 1 }) : t('ui.composer.formatMeta', { cost: f.energyCost, mult: f.followersMult });
+    return `<button type="button" class="format-card" data-format="${f.id}" title="${f.desc}" ${disabled ? 'disabled' : ''}><strong>${f.icon} ${f.label}</strong><span class="format-meta">${meta}</span></button>`;
   }).join('');
-  document.getElementById('composer-topics').innerHTML = TOPICS.map((t) => {
-    const locked = t.minRank > stateRef.rankIndex, dot = topicBestDot(t.id, disc), isTrend = trendId === t.id;
-    return `<button type="button" class="topic-chip ${isTrend ? 'is-trend' : ''}" data-topic="${t.id}" ${locked ? 'disabled' : ''}>${dot ? `<span class="disc-dot ${dot}"></span>` : ''}${t.icon} ${t.label}${isTrend ? ' 🔥' : ''}${locked ? ` 🔒R${t.minRank + 1}` : ''}</button>`;
+  document.getElementById('composer-topics').innerHTML = TOPICS.map((tp) => {
+    const locked = tp.minRank > stateRef.rankIndex, dot = topicBestDot(tp.id, disc), isTrend = trendId === tp.id;
+    return `<button type="button" class="topic-chip ${isTrend ? 'is-trend' : ''}" data-topic="${tp.id}" ${locked ? 'disabled' : ''}>${dot ? `<span class="disc-dot ${dot}"></span>` : ''}${tp.icon} ${tp.label}${isTrend ? ' 🔥' : ''}${locked ? ` ${t('ui.common.rankLockedShort', { rank: tp.minRank + 1 })}` : ''}</button>`;
   }).join('');
   document.getElementById('composer-styles').innerHTML = STYLES.map((s) =>
     `<button type="button" class="style-card" data-style="${s.id}"><span>${s.icon} ${s.label}</span><span class="disc-dot hidden" data-style-dot="${s.id}"></span></button>`
@@ -63,15 +68,16 @@ function syncSelection() {
     if (sp) sp.textContent = isHookKnown(b.dataset.hook, sel.styleId) ? ' ✨' : '';
   });
 
-  const ctxBar = document.getElementById('composer-context-bar'), c = stateRef.activeContract, cl = stateRef.activeClash, p = stateRef.activePatch, mod = stateRef.nextPostMod;
+  const ctxBar = document.getElementById('composer-context-bar'), c = stateRef.activeContract, cl = localizeRival(stateRef.activeClash), p = getAlgoPatch(stateRef.activePatch), mod = stateRef.nextPostMod;
   const cSliderOnly = Boolean(c && c.maxCringe && !c.reqStyle && !c.reqTopic);
   const cOk = c ? (!c.reqStyle || c.reqStyle === sel.styleId) && (!c.reqTopic || c.reqTopic === sel.topicId) : false;
-  const cBadge = cSliderOnly ? `🎛️ Égo ≤ ${c.maxCringe}% en étape 2` : (cOk ? '✅ Compatible' : '⚠️ Hors contrat');
+  const cBadge = cSliderOnly ? t('ui.composer.contractEgoHint', { max: c.maxCringe }) : (cOk ? t('ui.composer.contractOk') : t('ui.composer.contractOff'));
   const clOk = !cl || (cl.id !== 'chloe_latte' || sel.styleId !== 'listicle') && (cl.id !== 'kevin_scale' || sel.styleId !== 'ai_gen') && (cl.id !== 'vicomte_dubai' || sel.formatId === 'thread');
+  const modLbl = mod ? (mod.modKey ? t(mod.modKey) : mod.label) : '';
   const ctxParts = [
-    cl && `<span class="status-chip ${clOk ? 'chip-good' : 'chip-warn'}">⚔️ Clash ${cl.name} · ${cl.twistLabel || `Score ≥ ${cl.targetScore}`} · ${clOk ? '✅' : '⚠️'}</span>`,
-    c && `<span class="status-chip ${cSliderOnly ? 'chip-new' : cOk ? 'chip-good' : 'chip-warn'}">🤝 ${c.sponsor} (${c.requirementText}) · ${cBadge}</span>`,
-    mod && `<span class="status-chip chip-new">⚡ Bonus actif : ${mod.label}</span>`,
+    cl && `<span class="status-chip ${clOk ? 'chip-good' : 'chip-warn'}">${t('ui.composer.clashChip', { name: cl.name, twist: cl.twistLabel || t('ui.feed.clashScoreFallback', { score: cl.targetScore }), status: clOk ? '✅' : '⚠️' })}</span>`,
+    c && `<span class="status-chip ${cSliderOnly ? 'chip-new' : cOk ? 'chip-good' : 'chip-warn'}">🤝 ${getContractSponsor(c)} (${getContractRequirement(c)}) · ${cBadge}</span>`,
+    mod && `<span class="status-chip chip-new">${t('ui.composer.modChip', { label: modLbl })}</span>`,
     p && `<span class="status-chip chip-patch">📡 ${p.name || p.label} <span class="patch-buff">▲ ${p.buffText}</span> <span class="patch-nerf">▼ ${p.nerfText}</span></span>`,
   ].filter(Boolean);
   if (ctxBar) { ctxBar.classList.toggle('hidden', !ctxParts.length); ctxBar.innerHTML = ctxParts.join(''); }
@@ -79,25 +85,26 @@ function syncSelection() {
   const key = `${sel.topicId}__${sel.styleId}`, rec = disc[key], recent = (stateRef.recentCombos || []).includes(key);
   const hook = HOOKS.find((h) => h.id === sel.hookId) || HOOKS[0], style = STYLES.find((s) => s.id === sel.styleId) || STYLES[0];
   const fmt = POST_FORMATS.find((f) => f.id === sel.formatId) || POST_FORMATS[1];
+  const recLabel = rec?.comboCode ? t(`world.combo.${rec.comboCode}`) : rec?.comboLabel;
   const chips = [
-    !rec ? '<span class="status-chip chip-new">✨ Combo inédit — ajuste les curseurs</span>' : `<span class="status-chip ${rec.comboCode === 'great' ? 'chip-good' : rec.comboCode === 'bad' ? 'chip-warn' : 'chip-new'}">📓 ${rec.comboLabel} · Record ${rec.bestScore}/100</span>`,
-    trendId === sel.topicId && '<span class="status-chip chip-trend">🔥 Tendance +45% · +5 score</span>',
-    recent && !fmt.fatigueImmune && '<span class="status-chip chip-warn">⚠️ Fatigue Algo</span>',
+    !rec ? `<span class="status-chip chip-new">${t('ui.composer.comboFresh')}</span>` : `<span class="status-chip ${rec.comboCode === 'great' ? 'chip-good' : rec.comboCode === 'bad' ? 'chip-warn' : 'chip-new'}">${t('ui.composer.comboKnown', { label: recLabel, best: rec.bestScore })}</span>`,
+    trendId === sel.topicId && `<span class="status-chip chip-trend">${t('ui.composer.trendChip')}</span>`,
+    recent && !fmt.fatigueImmune && `<span class="status-chip chip-warn">${t('ui.composer.fatigueChip')}</span>`,
   ].filter(Boolean);
 
-  document.getElementById('composer-preview').innerHTML = `<div class="preview-quote">« ${hook.text} »</div><div class="preview-meta">${fmt.icon} ${fmt.label} · ${fmt.desc} · ${style.icon} ${style.label}</div><div class="preview-chips">${chips.join('')}</div>`;
-  const hasFresh = TOPICS.some((t) => t.minRank <= stateRef.rankIndex && STYLES.some((s) => !disc[`${t.id}__${s.id}`]));
+  document.getElementById('composer-preview').innerHTML = `<div class="preview-quote">${t('ui.composer.quoteWrap', { text: hook.text })}</div><div class="preview-meta">${fmt.icon} ${fmt.label} · ${fmt.desc} · ${style.icon} ${style.label}</div><div class="preview-chips">${chips.join('')}</div>`;
+  const hasFresh = TOPICS.some((tp) => tp.minRank <= stateRef.rankIndex && STYLES.some((s) => !disc[`${tp.id}__${s.id}`]));
   const randBtn = document.getElementById('btn-random-post'), pubBtn = document.getElementById('btn-publish-post');
-  if (randBtn) randBtn.textContent = hasFresh ? '🎲 Auto-combo inédit' : '🎲 Combo frais';
-  pubBtn.innerHTML = `✍️ Lancer ${fmt.label} <span class="cta-cost">-${fmt.energyCost}⚡</span>`;
+  if (randBtn) randBtn.textContent = hasFresh ? t('ui.composer.btnRandomFresh') : t('ui.composer.btnRandomOther');
+  pubBtn.innerHTML = `${t('ui.composer.btnLaunch', { label: fmt.label })} <span class="cta-cost">-${fmt.energyCost}⚡</span>`;
   pubBtn.disabled = stateRef.energy < fmt.energyCost;
 }
 
 function pickUndiscoveredCombo() {
   audio.playClick?.();
-  const avail = TOPICS.filter((t) => t.minRank <= stateRef.rankIndex);
+  const avail = TOPICS.filter((tp) => tp.minRank <= stateRef.rankIndex);
   const disc = stateRef.discoveredCombos || {}, recent = new Set(stateRef.recentCombos || []);
-  const all = avail.flatMap((t) => STYLES.map((s) => ({ t: t.id, s: s.id })));
+  const all = avail.flatMap((tp) => STYLES.map((s) => ({ t: tp.id, s: s.id })));
   const fresh = all.filter((p) => !disc[`${p.t}__${p.s}`]);
   const pool = fresh.length ? fresh : all.filter((p) => !recent.has(`${p.t}__${p.s}`));
   const pick = pool[Math.floor(Math.random() * pool.length)] || all[0];
@@ -106,13 +113,11 @@ function pickUndiscoveredCombo() {
 }
 
 export function initComposer(onPublish) {
-  onPublishCb = onPublish;
-  modalEl = document.getElementById('composer-modal');
+  onPublishCb = onPublish; modalEl = document.getElementById('composer-modal');
   document.getElementById('btn-close-composer').addEventListener('click', closeComposer);
   bindBackdropClose(modalEl, closeComposer);
   modalEl.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.format) { sel.formatId = b.dataset.format; audio.playClick?.(); syncSelection(); }
     else if (b.dataset.topic) { sel.topicId = b.dataset.topic; audio.playClick?.(); syncSelection(); }
     else if (b.dataset.style) { sel.styleId = b.dataset.style; audio.playClick?.(); syncSelection(); }
@@ -132,14 +137,13 @@ export function openComposer(state, prefill = null) {
   if (prefill?.topicId) sel.topicId = prefill.topicId;
   if (prefill?.styleId) sel.styleId = prefill.styleId;
   if (prefill?.formatId) sel.formatId = prefill.formatId;
-  const topicObj = TOPICS.find((t) => t.id === sel.topicId);
+  const topicObj = TOPICS.find((tp) => tp.id === sel.topicId);
   if (!topicObj || topicObj.minRank > state.rankIndex) sel.topicId = TOPICS[0].id;
   const hintEl = document.getElementById('composer-trend-hint');
-  if (hintEl && state.activeTrend) hintEl.textContent = `📈 Tendance CorpoNet : ${state.activeTrend.label} (+45% portée, +5 score)`;
-  buildGrids();
-  syncSelection();
-  setModalOpen(modalEl, true);
+  if (hintEl && state.activeTrend) hintEl.textContent = t('ui.composer.trendHint', { label: getTrendLabel(state.activeTrend) });
+  buildGrids(); syncSelection(); setModalOpen(modalEl, true);
 }
 
+export function refreshComposer() { if (modalEl && !modalEl.classList.contains('hidden') && stateRef) openComposer(stateRef); }
 export function closeComposer() { setModalOpen(modalEl, false); }
 export function isModalOpen() { return Boolean((modalEl && !modalEl.classList.contains('hidden')) || isReaderOpen()); }

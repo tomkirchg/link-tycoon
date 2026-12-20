@@ -1,6 +1,7 @@
 import { RANDOM_EVENTS, pickWeeklyTrend, pickAlgoPatch } from './data/events.js';
 import * as audio from './audio.js';
 import { setModalOpen } from './uiJuice.js';
+import { t } from './i18n.js';
 
 let modalEl = null;
 let activeEvent = null;
@@ -10,8 +11,22 @@ let onResolvedCb = null;
 function splitLabelAndTags(label) {
   const m = label.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   if (!m) return { main: label, tags: [] };
-  const tags = m[2].split(',').map((t) => t.trim()).filter(Boolean);
+  const tags = m[2].split(',').map((item) => item.trim()).filter(Boolean);
   return { main: m[1].trim(), tags };
+}
+
+function renderActiveEvent() {
+  if (!activeEvent || !activeState) return;
+  document.getElementById('event-title').textContent = activeEvent.title;
+  document.getElementById('event-text').textContent = activeEvent.text;
+  document.getElementById('event-choices').innerHTML = activeEvent.choices.map((c, idx) => {
+    const { main, tags } = splitLabelAndTags(c.label);
+    const affordable = c.canAfford ? Boolean(c.canAfford(activeState)) : true;
+    const isWarn = (tag) => tag.startsWith('-') || tag.startsWith('⚠️') || /risque|suite|risk|follow|sequel|danger|trap|catch/i.test(tag);
+    const pills = tags.map((tag) => `<span class="status-chip ${isWarn(tag) ? 'chip-warn' : 'chip-good'}">${tag}</span>`).join('');
+    const lockTag = !affordable ? `<span class="status-chip chip-warn">${t('ui.eventsUi.unavailable')}</span>` : '';
+    return `<button type="button" class="btn-secondary event-choice-btn ${affordable ? '' : 'choice-unaffordable'}" data-choice-idx="${idx}" ${affordable ? '' : 'disabled'}><span>${main}</span><span class="choice-tags">${pills}${lockTag}</span></button>`;
+  }).join('');
 }
 
 export function initEventsUi() {
@@ -33,6 +48,10 @@ export function initEventsUi() {
 
 export function isEventOpen() {
   return Boolean(modalEl && !modalEl.classList.contains('hidden'));
+}
+
+export function refreshEventModal() {
+  if (isEventOpen()) renderActiveEvent();
 }
 
 export function updateWeeklyTrend(state) {
@@ -60,17 +79,7 @@ export function maybeTriggerEvent(state, onResolved) {
   activeState = state;
   onResolvedCb = onResolved;
 
-  document.getElementById('event-title').textContent = activeEvent.title;
-  document.getElementById('event-text').textContent = activeEvent.text;
-  document.getElementById('event-choices').innerHTML = activeEvent.choices.map((c, idx) => {
-    const { main, tags } = splitLabelAndTags(c.label);
-    const affordable = c.canAfford ? Boolean(c.canAfford(state)) : true;
-    const isWarn = (t) => t.startsWith('-') || t.startsWith('⚠️') || /risque|suite/i.test(t);
-    const pills = tags.map((t) => `<span class="status-chip ${isWarn(t) ? 'chip-warn' : 'chip-good'}">${t}</span>`).join('');
-    const lockTag = !affordable ? '<span class="status-chip chip-warn">🔒 Indispo</span>' : '';
-    return `<button type="button" class="btn-secondary event-choice-btn ${affordable ? '' : 'choice-unaffordable'}" data-choice-idx="${idx}" ${affordable ? '' : 'disabled'}><span>${main}</span><span class="choice-tags">${pills}${lockTag}</span></button>`;
-  }).join('');
-
+  renderActiveEvent();
   setModalOpen(modalEl, true);
   return true;
 }

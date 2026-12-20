@@ -1,6 +1,7 @@
 import { DRAFT_STAGES } from './data/postOptions.js';
 import { getDraftProgress } from './postDraft.js';
 import { getRankTheme, UI_FONT_FAMILY } from './uiTheme.js';
+import { t } from './i18n.js';
 
 function drawStatBadge(ctx, cx, cy, text, bg, scale, width) {
   ctx.save();
@@ -32,7 +33,6 @@ export function drawDraftHud(ctx, w, state, time = 0) {
   ctx.save();
   ctx.textBaseline = 'middle';
 
-  // Frosted-glass pill container matched to active office theme
   ctx.fillStyle = theme.canvasPill;
   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill();
   ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
@@ -41,16 +41,14 @@ export function drawDraftHud(ctx, w, state, time = 0) {
   ctx.lineWidth = 1.25;
   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.stroke();
 
-  // Header
   ctx.fillStyle = '#eef2f8';
   ctx.font = `750 12px ${UI_FONT_FAMILY}`;
   ctx.textAlign = 'left';
   ctx.fillText(`${stg.step} · ${stg.icon} ${stg.title}`, bx + 13, by + 18);
   ctx.textAlign = 'right';
   ctx.fillStyle = d.waitingForStage ? '#fbbf24' : theme.accent;
-  ctx.fillText(d.waitingForStage ? '⏸️ Dosage' : `${Math.round(getDraftProgress(d) * 100)}%`, bx + bw - 13, by + 18);
+  ctx.fillText(d.waitingForStage ? t('ui.canvas.draftWaiting') : `${Math.round(getDraftProgress(d) * 100)}%`, bx + bw - 13, by + 18);
 
-  // 3-segment progress bar with diagonal shimmer on active stage
   const segW = (bw - 34) / 3;
   for (let i = 0; i < 3; i++) {
     const sx = bx + 13 + i * (segW + 4), sy = by + 29;
@@ -75,25 +73,25 @@ export function drawDraftHud(ctx, w, state, time = 0) {
     }
   }
 
-  // Dynamically spaced Qualité, Hype, and Flow badges
   const flow = d.flowCombo || 0;
   const inner = bw - 26, yMid = by + 57;
+  const qLbl = t('ui.canvas.draftQuality', { pts: d.qualityPts });
+  const hLbl = t('ui.canvas.draftHype', { pts: d.hypePts });
   if (flow > 1) {
     const gap = 6, usable = inner - gap * 2;
     const wQ = usable * 0.37, wH = usable * 0.34, wF = usable * 0.29;
     const xQ = bx + 13 + wQ * 0.5;
     const xH = bx + 13 + wQ + gap + wH * 0.5;
     const xF = bx + 13 + wQ + gap + wH + gap + wF * 0.5;
-    drawStatBadge(ctx, xQ, yMid, `💡 Qualité ${d.qualityPts}`, '#2563eb', 1 + d.pulseQ * 0.14, wQ);
-    drawStatBadge(ctx, xH, yMid, `🔥 Hype ${d.hypePts}`, '#ea580c', 1 + d.pulseH * 0.14, wH);
-    drawStatBadge(ctx, xF, yMid, `⚡ Flow ×${flow}`, '#d97706', 1 + Math.sin(time * 8) * 0.05, wF);
+    drawStatBadge(ctx, xQ, yMid, qLbl, '#2563eb', 1 + d.pulseQ * 0.14, wQ);
+    drawStatBadge(ctx, xH, yMid, hLbl, '#ea580c', 1 + d.pulseH * 0.14, wH);
+    drawStatBadge(ctx, xF, yMid, t('ui.canvas.draftFlow', { count: flow }), '#d97706', 1 + Math.sin(time * 8) * 0.05, wF);
   } else {
     const gap = 10, wBadge = Math.min(124, (inner - gap) * 0.5);
-    drawStatBadge(ctx, w * 0.5 - wBadge * 0.5 - gap * 0.5, yMid, `💡 Qualité ${d.qualityPts}`, '#2563eb', 1 + d.pulseQ * 0.14, wBadge);
-    drawStatBadge(ctx, w * 0.5 + wBadge * 0.5 + gap * 0.5, yMid, `🔥 Hype ${d.hypePts}`, '#ea580c', 1 + d.pulseH * 0.14, wBadge);
+    drawStatBadge(ctx, w * 0.5 - wBadge * 0.5 - gap * 0.5, yMid, qLbl, '#2563eb', 1 + d.pulseQ * 0.14, wBadge);
+    drawStatBadge(ctx, w * 0.5 + wBadge * 0.5 + gap * 0.5, yMid, hLbl, '#ea580c', 1 + d.pulseH * 0.14, wBadge);
   }
 
-  // Crisp high-contrast hint sub-pill
   if (hasPrompt) {
     const pw = bw - 24, px = bx + 12, py = by + 76, ph = 20;
     ctx.fillStyle = 'rgba(250, 204, 21, 0.15)';
@@ -104,7 +102,7 @@ export function drawDraftHud(ctx, w, state, time = 0) {
     ctx.font = `700 11px ${UI_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.globalAlpha = 0.92 + 0.08 * Math.sin(time * 4.5);
-    const hint = '✨ Clique les 🐛 / ⚡ pour booster ton post !';
+    const hint = t('ui.canvas.draftHint');
     ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
     ctx.fillText(hint, w * 0.5, py + ph * 0.5 + 1);
     ctx.fillStyle = '#fef08a';

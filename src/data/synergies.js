@@ -1,3 +1,5 @@
+import { t } from '../i18n.js';
+
 export const TOPIC_SYNERGY = {
   echec: { great: ['humble', 'story'], bad: ['listicle'], ideal: { emotion: 70, buzzwords: 35, cringe: 55, emojis: 40 } },
   cafe: { great: ['provoc', 'listicle'], bad: ['humble'], ideal: { emotion: 20, buzzwords: 55, cringe: 75, emojis: 50 } },
@@ -18,47 +20,15 @@ export const TOPIC_SYNERGY = {
 };
 
 export const HOOK_STYLE_BONUS = {
-  unpopular: 'provoc',
-  stop: 'listicle',
-  refused: 'corpo',
-  cry: 'humble',
-  secret: 'listicle',
-  ai_intro: 'ai_gen',
-  metro: 'story',
-  quit: 'story',
-  b2b_learn: 'listicle',
-  fire_best: 'story',
-  school_lie: 'provoc',
-  hesitate: 'humble',
-  error_100: 'listicle',
-  elevator: 'corpo',
-  enemies: 'provoc',
-  no_client: 'humble',
+  unpopular: 'provoc', stop: 'listicle', refused: 'corpo', cry: 'humble',
+  secret: 'listicle', ai_intro: 'ai_gen', metro: 'story', quit: 'story',
+  b2b_learn: 'listicle', fire_best: 'story', school_lie: 'provoc', hesitate: 'humble',
+  error_100: 'listicle', elevator: 'corpo', enemies: 'provoc', no_client: 'humble',
 };
 
-export const JUDGES = [
-  {
-    name: 'Gourou Growth',
-    high: 'Masterclass absolue ! Mon tunnel de vente en pleure de joie.',
-    mid: 'Bon potentiel de conversion, ajoute un PDF gratuit la prochaine fois.',
-    low: 'Zéro scalabilité. On dirait un post écrit par un humain normal.',
-  },
-  {
-    name: 'Algo CorpoNet',
-    high: 'Temps de lecture optimal ! Je propulse ça dans 100% des fils.',
-    mid: 'Engagement correct, mais ça manque un peu de sauts de ligne.',
-    low: 'Shadowban immédiat. Trop peu de buzzwords détectés.',
-  },
-  {
-    name: 'DRH Magazine',
-    high: 'Quelle résilience ! On veut en faire un séminaire de 3 jours.',
-    mid: 'Très bienveillant, nos stagiaires ont liké par obligation.',
-    low: 'Un peu trop honnête pour notre culture d’entreprise.',
-  },
-  {
-    name: 'Ex-Collègue',
-    high: 'Je suis dégoûté… même mon patron vient de te reposter.',
-    mid: 'Toujours aussi gênant, mais les gens adorent visiblement.',
-    low: 'Haha quel flop monumental, j’ai fait une capture d’écran !',
-  },
-];
+export const JUDGES = [0, 1, 2, 3].map((i) => Object.defineProperties({ id: i }, {
+  name: { enumerable: true, get: () => t(`world.judges.${i}.name`) },
+  high: { enumerable: true, get: () => t(`world.judges.${i}.high`) },
+  mid: { enumerable: true, get: () => t(`world.judges.${i}.mid`) },
+  low: { enumerable: true, get: () => t(`world.judges.${i}.low`) },
+}));

@@ -1,5 +1,6 @@
 import { spawnBurst, spawnDevBubble, spawnFloatText } from './particles.js';
 import { playBugSquash, playSparkHit } from './audio.js';
+import { t } from './i18n.js';
 
 const MAX_TARGETS = 4;
 
@@ -11,7 +12,7 @@ function pickSpawnPos(view, existing) {
   for (let tries = 0; tries < 6; tries++) {
     const x = minX + Math.random() * (maxX - minX);
     const y = minY + Math.random() * (maxY - minY);
-    if (existing.every((t) => Math.hypot(t.x - x, t.y - y) > 64)) return { x, y };
+    if (existing.every((tItem) => Math.hypot(tItem.x - x, tItem.y - y) > 64)) return { x, y };
   }
   return { x: minX + Math.random() * (maxX - minX), y: minY + Math.random() * (maxY - minY) };
 }
@@ -30,21 +31,21 @@ function spawnTarget(state, d, view) {
     x: pos.x, y: pos.y, r: isBug ? 23 : 22,
     life, maxLife: life,
     icon: isBug ? '🐛' : '⚡',
-    label: isBug ? 'TYPO' : 'PUNCH',
+    label: isBug ? t('ui.canvas.targetBug') : t('ui.canvas.targetSpark'),
     color: isBug ? '#ef4444' : '#f59e0b',
   });
 }
 
-function resolveExpiredBug(d, t, view, particles, hasFactChecker) {
+function resolveExpiredBug(d, target, view, particles, hasFactChecker) {
   if (hasFactChecker && Math.random() < 0.55) {
     d.qualityPts += 2;
     d.pulseQ = 1;
     d.bugsSquashed = (d.bugsSquashed || 0) + 1;
-    if (particles) spawnDevBubble(particles, t.x, t.y, view.w * 0.5 - 64, 50, '🧐+2', '#14b8a6');
+    if (particles) spawnDevBubble(particles, target.x, target.y, view.w * 0.5 - 64, 50, '🧐+2', '#14b8a6');
   } else {
     d.bugsMissed = (d.bugsMissed || 0) + 1;
     d.flowCombo = 0;
-    if (particles) spawnFloatText(particles, t.x, t.y, '❌ Coquille (-3)', '#ef4444');
+    if (particles) spawnFloatText(particles, target.x, target.y, t('ui.canvas.bugMissedFloat'), '#ef4444');
   }
 }
 
@@ -88,18 +89,18 @@ export function hitDraftTarget(state, particles, x, y, view = null) {
   const cx = view ? view.w * 0.5 : 400;
 
   for (let i = d.targets.length - 1; i >= 0; i--) {
-    const t = d.targets[i];
-    if (Math.hypot(x - t.x, y - t.y) > t.r + 12) continue;
+    const target = d.targets[i];
+    if (Math.hypot(x - target.x, y - target.y) > target.r + 12) continue;
     d.targets.splice(i, 1);
-    const pan = ((t.x / vw) - 0.5) * 1.1;
+    const pan = ((target.x / vw) - 0.5) * 1.1;
 
-    if (t.kind === 'bug') {
+    if (target.kind === 'bug') {
       d.qualityPts += 3;
       d.pulseQ = 1;
       d.bugsSquashed = (d.bugsSquashed || 0) + 1;
       if (particles) {
-        spawnBurst(particles, t.x, t.y, ['✨', '✅'], 5);
-        spawnDevBubble(particles, t.x, t.y, cx - 64, 50, '🐛+3', '#16a34a');
+        spawnBurst(particles, target.x, target.y, ['✨', '✅'], 5);
+        spawnDevBubble(particles, target.x, target.y, cx - 64, 50, '🐛+3', '#16a34a');
       }
       playBugSquash(pan);
     } else {
@@ -109,10 +110,10 @@ export function hitDraftTarget(state, particles, x, y, view = null) {
       d.pulseH = 1;
       d.stageElapsed = Math.min(d.stageDuration - 0.05, d.stageElapsed + 0.35);
       if (particles) {
-        spawnBurst(particles, t.x, t.y, ['⚡', '🔥'], 6);
-        spawnDevBubble(particles, t.x, t.y, cx + 64, 50, `⚡+${gain}`, '#f59e0b');
+        spawnBurst(particles, target.x, target.y, ['⚡', '🔥'], 6);
+        spawnDevBubble(particles, target.x, target.y, cx + 64, 50, `⚡+${gain}`, '#f59e0b');
         if (d.flowCombo >= 2) {
-          spawnFloatText(particles, t.x, t.y - 16, `FLOW ×${d.flowCombo} !`, '#d97706');
+          spawnFloatText(particles, target.x, target.y - 16, t('ui.canvas.flowFloat', { count: d.flowCombo }), '#d97706');
         }
       }
       playSparkHit(d.flowCombo, pan);

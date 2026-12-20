@@ -20,8 +20,8 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundle
 - `src/state.js` : État global (8 rangs avec loyer, crédibilité/shadowban, surdose caféine, grève sur découvert, historique abonnés, doctrines NG+). Exports : `RANKS`, `createInitialState`, `getCurrentRank`, `getNextRank`, `getCoffeeCost`, `getWeeklyNet`, `syncRank`, `advanceWeek`, `drinkCoffee`.
 - `src/storage.js` : Sauvegarde versionnée (`SAVE_VERSION = 2`), migration, assainissement strict, backup roulant, verrou `saveLocked` anti-résurrection sur Reset/NG+. Exports : `SAVE_VERSION`, `migrateSave`, `sanitizeState`, `saveGame`, `scheduleSave`, `flushSave`, `loadGame`, `clearSave`, `startNewGamePlus`.
 - `src/shop.js` : Achats d'équipements, recrutement, licenciement (`fireMember`, remboursement 25 %) et recalcul des bonus/salaires/doctrines. Exports : `recalcBonuses`, `buyUpgrade`, `hireMember`, `fireMember`.
-- `src/rivals.js` : 7 boss rivaux nommés avec conditions de duel (`twistLabel`, `checkTwist`), déclenchement à 75 % et résolution de clash. Exports : `RIVALS`, `getCurrentRival`, `checkRivalClashTrigger`, `resolveRivalClash`.
-- `src/contracts.js` : Contrats sponsors débloqués par crédibilité (≥ 55) avec récompenses scalées, validation sur publication et refus propre. Exports : `maybeSpawnContract`, `checkContractCompletion`, `declineContract`.
+- `src/rivals.js` : 7 boss rivaux nommés localisés avec conditions de duel (`twistLabel`, `checkTwist`), déclenchement à 75 % et résolution de clash. Exports : `RIVALS`, `localizeRival`, `getCurrentRival`, `checkRivalClashTrigger`, `resolveRivalClash`.
+- `src/contracts.js` : Contrats sponsors localisés débloqués par crédibilité (≥ 55) avec récompenses scalées, validation sur publication et refus propre. Exports : `getContractSponsor`, `getContractRequirement`, `maybeSpawnContract`, `checkContractCompletion`, `declineContract`.
 
 ## Création, Rédaction & Scoring
 
@@ -54,27 +54,31 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundle
 - `src/audioMusic.js` : Bande-son adaptative procédurale (lo-fi → indie synth → synthwave orbital) évoluant selon le rang et la rédaction active. Exports : `setMusicContext`, `setMusicActive`, `isMusicRunning`.
 - `src/audio.js` : Façade publique acyclique réexportant le cœur audio, les 16 SFX et le contrôle musical. Exports : `getAudioGraph`, `unlockAudio`, `toggleMute`, `isMuted`, `toggleMusic`, `isMusicMuted`, `updateMusicContext` + les 16 SFX.
 
+## Internationalisation (`i18n` & `locales/`)
+
+- `src/i18n.js` : Moteur i18n natif préchargeant les 9 namespaces JSON (`fr`/`en`) avec repli `fr`, interpolation `{var}`, synchronisation DOM (`data-i18n*`), événements de changement et persistance `localStorage`. Exports : `getLang`, `getSupportedLangs`, `tRaw`, `t`, `applyDomTranslations`, `onLangChange`, `setLang`, `toggleLang`, `initI18n`.
+- `locales/fr/*.json` : Source française externalisée découpée en 9 fichiers thématiques (`ui.json`, `world.json`, `shop.json`, `posts_options.json`, `posts_bodies_1.json`, `posts_bodies_2.json`, `posts_endings.json`, `events.json`, `npc.json`).
+- `locales/en/*.json` : Miroir prêt à traduire en anglais (structure identique à `locales/fr/`).
+- `TRANSLATION_GUIDE.md` : Manuel pas à pas non-technique dédié à l'agent traducteur FR → EN (règles JSON, variables `{...}`, glossaire satirique et checklist des 9 fichiers).
+
 ## Interface Utilisateur (UI/UX)
 
 - `src/uiTheme.js` : Palettes sombres translucides adaptées à chacun des 8 bureaux illustrés et police unifiée Canvas/DOM. Exports : `UI_FONT_FAMILY`, `getRankTheme`, `applyRankTheme`.
-- `src/uiJuice.js` : Formatage numérique, compteurs odomètre, popups `+Δ`, sparkline SVG à ligne médiane, gestion modale accessible avec focus (`setModalOpen`), cartes du fil et bandeaux monde. Exports : `formatNum`, `buildVerifiedSvg`, `animateCounter`, `spawnStatDelta`, `renderSparkline`, `setModalOpen`, `updateOnboarding`, `syncWorldStrip`, `buildFeedCard`, `bindBackdropClose`.
-- `src/hud.js` : Synchronisation DOM sans thrashing du HUD supérieur, badges du dock, modale de confirmation in-theme, survol sonore délégué et refus de contrat. Exports : `formatNum`, `initHud`, `updateHud`, `prependFeedPost`, `showToast`, `openConfirmModal`, `closeConfirmModal`, `isConfirmModalOpen`.
-- `src/composerUi.js` : Compositeur visuel par cartes (formats, sujets, styles, accroches avec `✨` découverts, contexte clash/contrat/patch/mod, aperçu en direct sans re-render destructif). Exports : `initComposer`, `openComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
-- `src/stageModalUi.js` : Console de mixage 3 étapes avec flèches directionnelles de déduction, broches dorées de recette, barre tir à la corde Stage 3 et Mode Crunch réactif. Exports : `initStageModal`, `confirmStage`, `openStageModal`, `closeStageModal`, `isStageModalOpen`.
-- `src/juryRevealUi.js` : Modale de verdict façon Game Dev Tycoon (jauge circulaire animée, 4 portraits de jurés révélés en cascade, indices curseurs, impacts Doctrine/Clash/Contrat/Shadowban). Exports : `initReader`, `openPostReader`, `closeReader`, `isReaderOpen`.
-- `src/notebookUi.js` : Carnet de Recettes filtrable avec mini-barres visuelles et bouton `✍️ Réutiliser` en 1 clic. Exports : `initNotebook`, `openNotebook`, `closeNotebook`, `isNotebookOpen`.
-- `src/shopUi.js` : Boutique & Équipe à onglets avec badges d'accessibilité par onglet, salaires/crédibilité, bouton `🚪 Licencier` et garde-fou découvert. Exports : `initShopUi`, `openShop`, `closeShop`, `isShopOpen`.
-- `src/eventsUi.js` : Modale d'événements urgents CorpoNet avec choix vérifiés (`canAfford`), anti-répétition et mise à jour de tendance. Exports : `initEventsUi`, `isEventOpen`, `updateWeeklyTrend`, `maybeTriggerEvent`.
-- `src/victoryUi.js` : 14 succès de carrière, modale Trophées et cérémonie de couronnement Roi du Monde avec sélecteur des 3 doctrines NG+. Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `closeTrophies`, `isEndgameModalOpen`.
+- `src/uiJuice.js` : Formatage numérique, compteurs odomètre, popups `+Δ`, sparkline SVG à ligne médiane, gestion modale accessible avec focus (`setModalOpen`) et cartes du fil localisées. Exports : `formatNum`, `buildVerifiedSvg`, `animateCounter`, `spawnStatDelta`, `renderSparkline`, `setModalOpen`, `buildFeedCard`, `bindBackdropClose`.
+- `src/worldStripUi.js` : Onboarding interactif et bandeaux monde (Tendance, Patch Algo, Doctrine/Bonus, Rival/Clash, Contrat sponsor, Sparkline) synchronisés sur la langue active. Exports : `resetWorldStripCache`, `updateOnboarding`, `syncWorldStrip`.
+- `src/hud.js` : Synchronisation DOM sans thrashing du HUD supérieur, sélecteur de langue FR/EN, badges du dock, reconstruction du fil (`rebuildFeed`), modale de confirmation in-theme et refus de contrat. Exports : `formatNum`, `resetHudCache`, `initHud`, `updateHud`, `prependFeedPost`, `rebuildFeed`, `showToast`, `openConfirmModal`, `closeConfirmModal`, `isConfirmModalOpen`.
+- `src/composerUi.js` : Compositeur visuel par cartes localisé avec rafraîchissement dynamique (`refreshComposer`). Exports : `initComposer`, `openComposer`, `refreshComposer`, `closeComposer`, `isModalOpen`, `openPostReader`, `closeReader`.
+- `src/stageModalUi.js` : Console de mixage 3 étapes localisée avec flèches de déduction, broches dorées, barre tir à la corde Stage 3 et Mode Crunch. Exports : `initStageModal`, `confirmStage`, `openStageModal`, `refreshStageModal`, `closeStageModal`, `isStageModalOpen`.
+- `src/juryRevealUi.js` : Modale de verdict localisée façon Game Dev Tycoon avec jauge animée, portraits de jurés et rafraîchissement à chaud. Exports : `initReader`, `openPostReader`, `refreshReader`, `closeReader`, `isReaderOpen`.
+- `src/notebookUi.js` : Carnet de Recettes filtrable localisé avec mini-barres visuelles et bouton Réutiliser en 1 clic. Exports : `initNotebook`, `openNotebook`, `refreshNotebook`, `closeNotebook`, `isNotebookOpen`.
+- `src/shopUi.js` : Boutique & Équipe à onglets localisée avec badges d'accessibilité, salaires/crédibilité, licenciement et garde-fou découvert. Exports : `initShopUi`, `openShop`, `refreshShop`, `closeShop`, `isShopOpen`.
+- `src/eventsUi.js` : Modale d'événements urgents CorpoNet localisée avec choix vérifiés (`canAfford`), tags FR/EN et mise à jour de tendance. Exports : `initEventsUi`, `isEventOpen`, `refreshEventModal`, `updateWeeklyTrend`, `maybeTriggerEvent`.
+- `src/victoryUi.js` : 14 succès de carrière, modale Trophées (avec sélecteur FR/EN intégré) et cérémonie de couronnement Roi du Monde avec doctrines NG+. Exports : `ACHIEVEMENTS`, `initVictoryUi`, `checkAchievements`, `openVictoryModal`, `openTrophiesModal`, `refreshEndgameModals`, `closeTrophies`, `isEndgameModalOpen`.
 
 ## Données Satiriques (`src/data/`)
 
-- `src/data/postOptions.js` : 3 formats de post, 16 sujets, 16 accroches, 6 styles, curseurs et 3 étapes. Exports : `POST_FORMATS`, `getPostFormat`, `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `DRAFT_STAGES`.
-- `src/data/doctrines.js` : Source unique de vérité des 3 doctrines Prestige NG+. Exports : `DOCTRINES`, `getDoctrine`, `normalizeDoctrineId`.
-- `src/data/synergies.js` : Matrice cachée Sujet × Style × Curseurs, bonus d'accroches et 4 jurés. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
-- `src/data/shopItems.js` : 8 équipements et 8 spécialistes recrutables avec salaires et impacts crédibilité. Exports : `UPGRADES`, `TEAM_MEMBERS`.
-- `src/data/events.js` : 8 Patchs Algo, 16 événements aléatoires bornés (anti-dette) et 5 suites différées. Exports : `ALGO_PATCHES`, `pickWeeklyTrend`, `pickAlgoPatch`, `resolveFollowUp`, `RANDOM_EVENTS`.
-- `src/data/postBodies.js` : 48 récits satiriques (8 premiers sujets) et 24 intros. Exports : `TOPIC_BODIES`, `STYLE_INTROS`.
-- `src/data/postBodiesExtra.js` : 48 récits satiriques supplémentaires, fausses citations et leçons B2B. Exports : `TOPIC_BODIES_EXTRA`, `FAKE_QUOTES`, `B2B_LESSONS`.
-- `src/data/postEndings.js` : 24 conclusions, buzzwords, P.S. humble-brag, touches émotionnelles et hashtags. Exports : `STYLE_OUTROS`, `BUZZWORD_BURSTS`, `CRINGE_PS`, `EMOTION_BEATS`, `HASHTAGS`.
-- `src/data/npcComments.js` : 22 archétypes satiriques de commentateurs CorpoNet. Exports : `NPC_COMMENTS`.
+- `src/data/postOptions.js` : 3 formats de post, 16 sujets, 16 accroches, 6 styles, curseurs et 3 étapes adossés à `i18n.js` par getters dynamiques. Exports : `POST_FORMATS`, `getPostFormat`, `TOPICS`, `HOOKS`, `STYLES`, `SLIDERS`, `getStageStepNames`, `DRAFT_STAGES`.
+- `src/data/doctrines.js` : Source unique de vérité des 3 doctrines Prestige NG+ (textes via `i18n.js`). Exports : `DOCTRINES`, `getDoctrine`, `normalizeDoctrineId`.
+- `src/data/synergies.js` : Matrice cachée Sujet × Style × Curseurs, bonus d'accroches et 4 jurés localisés. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
+- `src/data/shopItems.js` : 8 équipements et 8 spécialistes recrutables avec salaires, crédibilité et textes dynamiques `i18n.js`. Exports : `UPGRADES`, `TEAM_MEMBERS`.
+- `src/data/events.js` : 8 Patchs Algo, 16 événements aléatoires bornés et 5 suites différées adossés à `locales/*/events.json`. Exports : `ALGO_PATCHES`, `getTrendLabel`, `getAlgoPatch`, `pickWeeklyTrend`, `pickAlgoPatch`, `resolveFollowUp`, `RANDOM_EVENTS`.

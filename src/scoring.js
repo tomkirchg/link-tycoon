@@ -1,5 +1,6 @@
 import { TOPIC_SYNERGY, HOOK_STYLE_BONUS } from './data/synergies.js';
 import { getPostFormat } from './data/postOptions.js';
+import { t } from './i18n.js';
 import {
   getViralTier, buildReviews, buildSliderHints,
   evaluatePatchEffect, evaluateDoctrineEffect, recordDiscovery, recordPostStats,
@@ -20,13 +21,14 @@ export function evaluatePost(config, state, draftMetrics = null) {
   const syn = TOPIC_SYNERGY[config.topicId] || TOPIC_SYNERGY.echec;
   const format = getPostFormat(config.formatId || draftMetrics?.formatId || 'standard');
   const isHotTake = format.id === 'hottake';
-  let comboLabel = 'Correct', comboCode = 'ok', base = 42;
+  let comboCode = 'ok', base = 42;
 
   if (syn.great.includes(config.styleId)) {
-    base = 58; comboLabel = 'Combo Génial 🔥'; comboCode = 'great';
+    base = 58; comboCode = 'great';
   } else if (syn.bad.includes(config.styleId)) {
-    base = 18; comboLabel = 'Flop de Style 😬'; comboCode = 'bad';
+    base = 18; comboCode = 'bad';
   }
+  const comboLabel = t(`world.combo.${comboCode}`);
 
   const acc = sliderAccuracy(config.sliders || {}, syn.ideal, state.qualityBonus || 0, isHotTake);
   const sliderHints = buildSliderHints(config.sliders || {}, syn.ideal, isHotTake ? HOTTAKE_KEYS : null);
@@ -115,12 +117,13 @@ export function evaluatePost(config, state, draftMetrics = null) {
   recordDiscovery(state, config, comboCode, comboLabel, score, acc, sliderHints, hookMatch);
   recordPostStats(state, draftMetrics, bugsMissed, shadowbanCleared);
   const shadowbanActive = wasShadowbanned && !shadowbanCleared;
+  const hintKey = acc >= 0.78 ? 'perfect' : acc >= 0.55 ? 'good' : 'adjust';
 
   return {
-    score, comboCode,
-    comboLabel: comboRepeat ? `${comboLabel} (Fatigue Algo 🔄)` : comboLabel,
+    score, comboCode, comboRepeat,
+    comboLabel: comboRepeat ? t('world.combo.fatigueSuffix', { label: comboLabel }) : comboLabel,
     hookMatch, trendMatch, viralLabel: viral.label, viralId: viral.id,
-    sliderHint: acc >= 0.78 ? 'Dosage parfait 🎯' : acc >= 0.55 ? 'Dosage correct' : 'Dosage à ajuster',
+    sliderHint: t(`world.sliderSummary.${hintKey}`),
     sliderHints, formatId: format.id, formatLabel: `${format.icon} ${format.label}`,
     draftQualityBonus: Math.round((qualityRewardMult - 1) * 100),
     draftHypePct: Math.round((hypeRewardMult * ctaMult - 1) * 100),

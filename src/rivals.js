@@ -1,68 +1,48 @@
 import { RANKS } from './state.js';
 import { getDoctrine } from './data/doctrines.js';
+import { t } from './i18n.js';
 
-export const RIVALS = [
-  {
-    id: 'leo_dropship', rankIndex: 0, icon: '🧢', name: 'Léo DropShip',
-    title: 'Prince des Gourde-Funnels', targetScore: 58, bonusFollowers: 85,
-    twistLabel: 'Score ≥ 58', checkTwist: () => true,
-    taunt: '« Tu postes depuis le CROUS ? Moi je scale déjà des gourdes sur TikTok. »',
-  },
-  {
-    id: 'chloe_latte', rankIndex: 1, icon: '🥐', name: 'Chloé Café-Lait',
-    title: 'Reine des Carrousels Canva', targetScore: 65, bonusFollowers: 360,
-    twistLabel: 'Score ≥ 65 · Hors Listicle',
-    checkTwist: (p) => p?.config?.styleId !== 'listicle',
-    taunt: '« Mes slides pastel écrasent tes posts de stagiaire. Prouve-moi le contraire ! »',
-  },
-  {
-    id: 'maxime_kpi', rankIndex: 2, icon: '📊', name: 'Maxime KPI',
-    title: 'Évangéliste Tableau Croisé', targetScore: 70, bonusFollowers: 1500,
-    twistLabel: 'Score ≥ 70 · Égo ≤ 55%',
-    checkTwist: (p) => (p?.config?.sliders?.cringe ?? 50) <= 55,
-    taunt: '« Ton taux d’engagement est inférieur à mon ROI matinal de 5h12. »',
-  },
-  {
-    id: 'berenice_zen', rankIndex: 3, icon: '🧘', name: 'Bérénice Mindfulness',
-    title: 'Coach Alignement B2B', targetScore: 75, bonusFollowers: 5600,
-    twistLabel: 'Score ≥ 75 · Émotion ≥ 55%',
-    checkTwist: (p) => (p?.config?.sliders?.emotion ?? 50) >= 55,
-    taunt: '« Respire, aligne tes chakras corporate… et regarde-moi te doubler. »',
-  },
-  {
-    id: 'kevin_scale', rankIndex: 4, icon: '🚀', name: 'Kévin Scale-Up',
-    title: 'Serial Founder 12M€ Seed', targetScore: 78, bonusFollowers: 22000,
-    twistLabel: 'Score ≥ 78 · Hors IA',
-    checkTwist: (p) => p?.config?.styleId !== 'ai_gen',
-    taunt: '« J’ai levé 12M€ avec 3 slides IA. Montre-moi un vrai post viral ! »',
-  },
-  {
-    id: 'vicomte_dubai', rankIndex: 5, icon: '🏎️', name: 'Vicomte Dubaï',
-    title: 'Mentor Masterclass Dorée', targetScore: 82, bonusFollowers: 78000,
-    twistLabel: 'Score ≥ 82 · Méga-Thread',
-    checkTwist: (p) => (p?.config?.formatId || p?.eval?.formatId) === 'thread',
-    taunt: '« Tu parles mindset en classe éco, moi je close en Lamborghini. »',
-  },
-  {
-    id: 'jean_elon', rankIndex: 6, icon: '🛰️', name: 'Jean-Elon Synergie',
-    title: 'Empereur de l’Algorithme', targetScore: 86, bonusFollowers: 240000,
-    twistLabel: 'Score ≥ 86 · 0 Bug',
-    checkTwist: (p) => (p?.eval?.bugsMissed ?? 0) === 0,
-    taunt: '« L’algorithme, c’est moi. Bat mon score ou quitte l’orbite ! »',
-  },
+const RIVAL_DEFS = [
+  { id: 'leo_dropship', rankIndex: 0, icon: '🧢', targetScore: 58, bonusFollowers: 85, checkTwist: () => true },
+  { id: 'chloe_latte', rankIndex: 1, icon: '🥐', targetScore: 65, bonusFollowers: 360, checkTwist: (p) => p?.config?.styleId !== 'listicle' },
+  { id: 'maxime_kpi', rankIndex: 2, icon: '📊', targetScore: 70, bonusFollowers: 1500, checkTwist: (p) => (p?.config?.sliders?.cringe ?? 50) <= 55 },
+  { id: 'berenice_zen', rankIndex: 3, icon: '🧘', targetScore: 75, bonusFollowers: 5600, checkTwist: (p) => (p?.config?.sliders?.emotion ?? 50) >= 55 },
+  { id: 'kevin_scale', rankIndex: 4, icon: '🚀', targetScore: 78, bonusFollowers: 22000, checkTwist: (p) => p?.config?.styleId !== 'ai_gen' },
+  { id: 'vicomte_dubai', rankIndex: 5, icon: '🏎️', targetScore: 82, bonusFollowers: 78000, checkTwist: (p) => (p?.config?.formatId || p?.eval?.formatId) === 'thread' },
+  { id: 'jean_elon', rankIndex: 6, icon: '🛰️', targetScore: 86, bonusFollowers: 240000, checkTwist: (p) => (p?.eval?.bugsMissed ?? 0) === 0 },
 ];
+
+export const RIVALS = RIVAL_DEFS.map((r) => Object.defineProperties({ ...r }, {
+  name: { enumerable: true, get: () => t(`world.rivals.${r.id}.name`) },
+  title: { enumerable: true, get: () => t(`world.rivals.${r.id}.title`) },
+  twistLabel: { enumerable: true, get: () => t(`world.rivals.${r.id}.twistLabel`) },
+  taunt: { enumerable: true, get: () => t(`world.rivals.${r.id}.taunt`) },
+}));
+
+export function localizeRival(rival) {
+  if (!rival) return null;
+  const def = RIVALS.find((r) => r.id === rival.id);
+  if (!def) return rival;
+  return {
+    ...rival,
+    icon: def.icon,
+    name: def.name,
+    title: def.title,
+    twistLabel: def.twistLabel,
+    taunt: def.taunt,
+  };
+}
 
 export function getCurrentRival(state) {
   if (state.activeClash) {
-    const def = RIVALS.find((r) => r.id === state.activeClash.id);
-    return { ...(def || {}), ...state.activeClash, defeated: false };
+    return { ...localizeRival(state.activeClash), defeated: false };
   }
   const defeatedIds = state.rivalDefeated || [];
   const rank = state.rankIndex || 0;
   const pending = RIVALS.find((r) => r.rankIndex <= rank && !defeatedIds.includes(r.id));
-  if (pending) return { ...pending, defeated: false };
+  if (pending) return { ...localizeRival(pending), defeated: false };
   const rival = RIVALS[rank] || null;
-  return rival ? { ...rival, defeated: defeatedIds.includes(rival.id) } : null;
+  return rival ? { ...localizeRival(rival), defeated: defeatedIds.includes(rival.id) } : null;
 }
 
 export function checkRivalClashTrigger(state) {
@@ -82,12 +62,13 @@ export function checkRivalClashTrigger(state) {
     twistLabel: rival.twistLabel, bonusFollowers: rival.bonusFollowers,
     taunt: rival.taunt, attempts: 0,
   };
-  return state.activeClash;
+  return localizeRival(state.activeClash);
 }
 
 export function resolveRivalClash(state, post) {
   const clash = state.activeClash;
   if (!clash) return null;
+  const loc = localizeRival(clash);
   const rivalDef = RIVALS.find((r) => r.id === clash.id);
   const score = post?.score || post?.eval?.score || 0;
   const twistOk = rivalDef?.checkTwist ? rivalDef.checkTwist(post) : true;
@@ -103,17 +84,20 @@ export function resolveRivalClash(state, post) {
     state.credibility = Math.min(100, (state.credibility ?? 70) + 8);
     state.activeClash = null;
     return {
-      won: true, rival: clash, followersStolen: stolen, cashBonus,
-      text: `⚔️ ${clash.name} écrasé (${score}/${clash.targetScore}) ! +${stolen} abonnés volés & +${cashBonus} € !`,
+      won: true, rival: loc, followersStolen: stolen, cashBonus,
+      text: t('world.rivalResults.won', { name: loc.name, score, target: clash.targetScore, stolen, cash: cashBonus }),
     };
   }
   clash.attempts = (clash.attempts || 0) + 1;
   state.credibility = Math.max(0, (state.credibility ?? 70) - 3);
+  const twistStr = loc.twistLabel || t('ui.feed.clashScoreFallback', { score: clash.targetScore });
   const twistHint = score >= clash.targetScore && !twistOk
-    ? `Contrainte ratée (${clash.twistLabel || `Score ≥ ${clash.targetScore}`})`
-    : `${score}/${clash.targetScore} requis · ${clash.twistLabel || ''}`.trim();
+    ? t('world.rivalResults.twistFailed', { twist: twistStr })
+    : (loc.twistLabel
+      ? t('world.rivalResults.scoreNeeded', { score, target: clash.targetScore, twist: loc.twistLabel })
+      : t('world.rivalResults.scoreNeededSimple', { score, target: clash.targetScore }));
   return {
-    won: false, rival: clash, targetScore: clash.targetScore, twistFailed: score >= clash.targetScore && !twistOk,
-    text: `😈 ${clash.name} résiste (${twistHint}) ! Retente ta chance !`,
+    won: false, rival: loc, targetScore: clash.targetScore, twistFailed: score >= clash.targetScore && !twistOk,
+    text: t('world.rivalResults.lost', { name: loc.name, hint: twistHint }),
   };
 }

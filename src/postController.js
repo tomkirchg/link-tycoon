@@ -7,6 +7,7 @@ import { spawnBurst, spawnFloatText, triggerShake } from './particles.js';
 import { playViral, playFlop } from './audio.js';
 import { prependFeedPost, formatNum } from './hud.js';
 import { openPostReader } from './composerUi.js';
+import { t } from './i18n.js';
 
 let readerTimeout = null;
 
@@ -42,7 +43,7 @@ export function finalizePost(draft, state, particles, view, onAfterPublish, onOp
   if (contractResult) {
     post.contractResult = contractResult;
     spawnBurst(particles, view.w * 0.5, view.h * 0.45, ['🤝', '💶', '✨'], 10);
-    spawnFloatText(particles, view.w * 0.5, view.h * 0.34, `🤝 +${formatNum(contractResult.cash)} €`, '#0ea5e9');
+    spawnFloatText(particles, view.w * 0.5, view.h * 0.34, `🤝 +${t('ui.hud.currency', { amount: formatNum(contractResult.cash) })}`, '#0ea5e9');
   }
 
   const clashResult = resolveRivalClash(state, post);
@@ -50,7 +51,7 @@ export function finalizePost(draft, state, particles, view, onAfterPublish, onOp
     post.clashResult = clashResult;
     if (clashResult.won) {
       spawnBurst(particles, view.w * 0.5, view.h * 0.44, ['⚔️', '👑', '🔥'], 14);
-      spawnFloatText(particles, view.w * 0.5, view.h * 0.28, `⚔️ ${clashResult.rival.name} KO !`, '#f59e0b');
+      spawnFloatText(particles, view.w * 0.5, view.h * 0.28, t('ui.canvas.clashKoFloat', { name: clashResult.rival.name }), '#f59e0b');
     }
   }
 
@@ -68,7 +69,7 @@ export function finalizePost(draft, state, particles, view, onAfterPublish, onOp
   );
   spawnFloatText(
     particles, view.w * 0.5, view.h * 0.42,
-    `${ev.score}/100  +${formatNum(ev.followersGain)} 👥  +${formatNum(ev.moneyGain)} €`,
+    `${ev.score}/100  +${formatNum(ev.followersGain)} 👥  +${t('ui.hud.currency', { amount: formatNum(ev.moneyGain) })}`,
     ev.score >= 58 ? '#16a34a' : '#dc2626'
   );
 

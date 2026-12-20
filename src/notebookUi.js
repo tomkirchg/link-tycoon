@@ -2,6 +2,7 @@ import { TOPICS, STYLES } from './data/postOptions.js';
 import * as audio from './audio.js';
 import { bindBackdropClose, setModalOpen } from './uiJuice.js';
 import { openComposer } from './composerUi.js';
+import { t } from './i18n.js';
 
 const BARS = [
   { id: 'emotion', icon: '💧', color: '#60a5fa' },
@@ -28,21 +29,22 @@ function renderNotebook() {
   const shown = activeFilter === 'great' ? great : activeFilter === 'bad' ? bad : all;
 
   document.getElementById('notebook-summary').textContent =
-    `Combos découverts : ${all.length} / ${TOPICS.length * STYLES.length} · Record : ${currentState.bestPostScore || 0}/100`;
+    t('ui.notebook.summary', { count: all.length, total: TOPICS.length * STYLES.length, best: currentState.bestPostScore || 0 });
 
   document.getElementById('notebook-filters').innerHTML = [
-    { id: 'all', label: `Tous (${all.length})` },
-    { id: 'great', label: `🔥 Géniaux (${great.length})` },
-    { id: 'bad', label: `⚠️ À éviter (${bad.length})` },
+    { id: 'all', label: t('ui.notebook.filterAll', { count: all.length }) },
+    { id: 'great', label: t('ui.notebook.filterGreat', { count: great.length }) },
+    { id: 'bad', label: t('ui.notebook.filterBad', { count: bad.length }) },
   ].map((f) => `<button type="button" class="filter-btn ${activeFilter === f.id ? 'active' : ''}" data-filter="${f.id}">${f.label}</button>`).join('');
 
   const listEl = document.getElementById('notebook-list');
   if (shown.length === 0) {
-    listEl.innerHTML = `<p class="muted">${all.length === 0 ? 'Publie des posts avec différents Sujets, Styles et Curseurs pour révéler les meilleures combinaisons secrètes !' : 'Aucun combo dans cette catégorie pour le moment.'}</p>`;
+    listEl.innerHTML = `<p class="muted">${all.length === 0 ? t('ui.notebook.emptyAll') : t('ui.notebook.emptyFilter')}</p>`;
     return;
   }
   listEl.innerHTML = shown.map((e) => {
     const badgeClass = e.comboCode === 'great' ? 'tag-great' : e.comboCode === 'bad' ? 'tag-bad' : 'tag-ok';
+    const comboLbl = e.comboCode ? t(`world.combo.${e.comboCode}`) : e.comboLabel;
     const s = e.bestSliders || {};
     const bars = BARS.map((b) => {
       const v = s[b.id] ?? 50;
@@ -52,8 +54,8 @@ function renderNotebook() {
       <div class="combo-top">
         <strong class="combo-title">${labelOf(TOPICS, e.topicId)} × ${labelOf(STYLES, e.styleId)}</strong>
         <div class="combo-right">
-          <span class="combo-badge ${badgeClass}">${e.comboLabel} · ${e.bestScore}/100 ${e.goodSliders ? '🎯' : ''}</span>
-          <button type="button" class="btn-mini" data-reuse-topic="${e.topicId}" data-reuse-style="${e.styleId}">✍️ Réutiliser</button>
+          <span class="combo-badge ${badgeClass}">${comboLbl} · ${e.bestScore}/100 ${e.goodSliders ? '🎯' : ''}</span>
+          <button type="button" class="btn-mini" data-reuse-topic="${e.topicId}" data-reuse-style="${e.styleId}">${t('ui.notebook.reuseBtn')}</button>
         </div>
       </div>
       <div class="combo-bars">${bars}</div>
@@ -91,5 +93,6 @@ export function openNotebook(state) {
   setModalOpen(modalEl, true);
 }
 
+export function refreshNotebook() { if (isNotebookOpen()) renderNotebook(); }
 export function closeNotebook() { setModalOpen(modalEl, false); }
 export function isNotebookOpen() { return Boolean(modalEl && !modalEl.classList.contains('hidden')); }

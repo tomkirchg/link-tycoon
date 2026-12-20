@@ -1,13 +1,39 @@
 import { STYLES, TOPICS } from './data/postOptions.js';
+import { t } from './i18n.js';
 
 const CONTRACT_TEMPLATES = [
-  { id: 'saas_cloud', icon: '☁️', sponsor: 'CloudSynergie SaaS', reqType: 'style', styles: ['corpo', 'listicle'] },
-  { id: 'hustle_fuel', icon: '⚡', sponsor: 'HustleFuel Energy', reqType: 'style', styles: ['provoc', 'story'] },
-  { id: 'rh_zen', icon: '🌿', sponsor: 'Agence RH Bienveillance+', reqType: 'style', styles: ['humble', 'story'] },
-  { id: 'ai_copilot', icon: '🤖', sponsor: 'PromptMaster Pro', reqType: 'style', styles: ['ai_gen', 'listicle'] },
-  { id: 'kpi_watch', icon: '⌚', sponsor: 'KPI-Watch Suisse', reqType: 'clean', maxCringe: 45 },
-  { id: 'b2b_summit', icon: '🎤', sponsor: 'Sommet B2B Paris', reqType: 'topic' },
+  { id: 'saas_cloud', icon: '☁️', reqType: 'style', styles: ['corpo', 'listicle'] },
+  { id: 'hustle_fuel', icon: '⚡', reqType: 'style', styles: ['provoc', 'story'] },
+  { id: 'rh_zen', icon: '🌿', reqType: 'style', styles: ['humble', 'story'] },
+  { id: 'ai_copilot', icon: '🤖', reqType: 'style', styles: ['ai_gen', 'listicle'] },
+  { id: 'kpi_watch', icon: '⌚', reqType: 'clean', maxCringe: 45 },
+  { id: 'b2b_summit', icon: '🎤', reqType: 'topic' },
 ];
+
+export function getContractSponsor(c) {
+  if (!c) return '';
+  const tplId = c.templateId || (typeof c.id === 'string' ? c.id.replace(/_\d+$/, '') : '');
+  const key = `world.contracts.sponsors.${tplId}`;
+  const loc = tplId ? t(key) : '';
+  return loc && loc !== key ? loc : (c.sponsor || c.title || '');
+}
+
+export function getContractRequirement(c) {
+  if (!c) return '';
+  const minScore = c.minScore ?? 60;
+  if (c.reqStyle) {
+    const st = STYLES.find((x) => x.id === c.reqStyle) || STYLES[0];
+    return t('world.contracts.reqStyle', { icon: st.icon, label: st.label, minScore });
+  }
+  if (c.reqTopic) {
+    const tp = TOPICS.find((x) => x.id === c.reqTopic) || TOPICS[0];
+    return t('world.contracts.reqTopic', { icon: tp.icon, label: tp.label, minScore });
+  }
+  if (c.maxCringe !== null && c.maxCringe !== undefined) {
+    return t('world.contracts.reqClean', { maxCringe: c.maxCringe, minScore });
+  }
+  return t('world.contracts.reqDefault', { minScore });
+}
 
 export function maybeSpawnContract(state, force = false) {
   if (state.activeContract) return null;
@@ -21,8 +47,9 @@ export function maybeSpawnContract(state, force = false) {
   const rewardCred = 6 + Math.min(6, r);
   const contract = {
     id: `${tpl.id}_${state.week}`,
+    templateId: tpl.id,
     icon: tpl.icon,
-    sponsor: tpl.sponsor,
+    sponsor: t(`world.contracts.sponsors.${tpl.id}`),
     minScore,
     rewardCash,
     rewardCred,
@@ -30,23 +57,19 @@ export function maybeSpawnContract(state, force = false) {
     reqStyle: null,
     reqTopic: null,
     maxCringe: null,
-    requirementText: `Score ≥ ${minScore}/100`,
+    requirementText: '',
   };
 
   if (tpl.reqType === 'style') {
     const sid = tpl.styles[Math.floor(Math.random() * tpl.styles.length)];
-    const st = STYLES.find((x) => x.id === sid) || STYLES[0];
-    contract.reqStyle = st.id;
-    contract.requirementText = `Style ${st.icon} ${st.label} · Score ≥ ${minScore}`;
+    contract.reqStyle = (STYLES.find((x) => x.id === sid) || STYLES[0]).id;
   } else if (tpl.reqType === 'topic') {
-    const unlocked = TOPICS.filter((t) => t.minRank <= r);
-    const tp = unlocked[Math.floor(Math.random() * unlocked.length)] || TOPICS[0];
-    contract.reqTopic = tp.id;
-    contract.requirementText = `Sujet ${tp.icon} ${tp.label} · Score ≥ ${minScore}`;
+    const unlocked = TOPICS.filter((tp) => tp.minRank <= r);
+    contract.reqTopic = (unlocked[Math.floor(Math.random() * unlocked.length)] || TOPICS[0]).id;
   } else if (tpl.reqType === 'clean') {
     contract.maxCringe = tpl.maxCringe;
-    contract.requirementText = `Égo ≤ ${tpl.maxCringe}% · Score ≥ ${minScore}`;
   }
+  contract.requirementText = getContractRequirement(contract);
 
   state.activeContract = contract;
   return contract;
@@ -67,13 +90,14 @@ export function checkContractCompletion(state, post) {
   state.credibility = Math.min(100, (state.credibility ?? 70) + c.rewardCred);
   state.contractsCompleted = (state.contractsCompleted || 0) + 1;
   state.activeContract = null;
+  const sponsor = getContractSponsor(c);
 
   return {
     completed: true,
     contract: c,
     cash: c.rewardCash,
     cred: c.rewardCred,
-    text: `🤝 Contrat ${c.sponsor} validé ! +${c.rewardCash} € · +${c.rewardCred} Crédibilité`,
+    text: t('world.contracts.completed', { sponsor, cash: c.rewardCash, cred: c.rewardCred }),
   };
 }
 

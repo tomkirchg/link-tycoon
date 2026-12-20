@@ -1,6 +1,7 @@
 import { UPGRADES, TEAM_MEMBERS } from './data/shopItems.js';
 import { getDoctrine } from './data/doctrines.js';
 import { RANKS } from './state.js';
+import { t } from './i18n.js';
 
 export function recalcBonuses(state) {
   let quality = (state.prestigeLevel || 0) * 10;
@@ -59,10 +60,10 @@ export function recalcBonuses(state) {
 
 export function buyUpgrade(state, id) {
   const item = UPGRADES.find((u) => u.id === id);
-  if (!item) return { ok: false, reason: 'Article inconnu' };
-  if (state.ownedUpgrades.includes(id)) return { ok: false, reason: 'Déjà acquis' };
-  if (state.rankIndex < item.minRank) return { ok: false, reason: `Requiert Rang ${item.minRank + 1}` };
-  if (state.money < item.cost) return { ok: false, reason: 'Pas assez d’euros' };
+  if (!item) return { ok: false, reason: t('shop.errors.unknownItem') };
+  if (state.ownedUpgrades.includes(id)) return { ok: false, reason: t('shop.errors.alreadyOwned') };
+  if (state.rankIndex < item.minRank) return { ok: false, reason: t('shop.errors.requiresRank', { rank: item.minRank + 1 }) };
+  if (state.money < item.cost) return { ok: false, reason: t('shop.errors.notEnoughMoney') };
 
   state.money -= item.cost;
   state.ownedUpgrades.push(id);
@@ -73,10 +74,10 @@ export function buyUpgrade(state, id) {
 
 export function hireMember(state, id) {
   const member = TEAM_MEMBERS.find((m) => m.id === id);
-  if (!member) return { ok: false, reason: 'Profil inconnu' };
-  if (state.hiredTeam.includes(id)) return { ok: false, reason: 'Déjà dans l’équipe' };
-  if (state.rankIndex < member.minRank) return { ok: false, reason: `Requiert Rang ${member.minRank + 1}` };
-  if (state.money < member.cost) return { ok: false, reason: 'Pas assez d’euros' };
+  if (!member) return { ok: false, reason: t('shop.errors.unknownMember') };
+  if (state.hiredTeam.includes(id)) return { ok: false, reason: t('shop.errors.alreadyHired') };
+  if (state.rankIndex < member.minRank) return { ok: false, reason: t('shop.errors.requiresRank', { rank: member.minRank + 1 }) };
+  if (state.money < member.cost) return { ok: false, reason: t('shop.errors.notEnoughMoney') };
 
   state.money -= member.cost;
   state.hiredTeam.push(id);
@@ -86,7 +87,7 @@ export function hireMember(state, id) {
 
 export function fireMember(state, id) {
   const idx = (state.hiredTeam || []).indexOf(id);
-  if (idx === -1) return { ok: false, reason: 'Membre absent' };
+  if (idx === -1) return { ok: false, reason: t('shop.errors.memberMissing') };
   const member = TEAM_MEMBERS.find((m) => m.id === id);
   const refund = member ? Math.round(member.cost * 0.25) : 0;
   state.hiredTeam.splice(idx, 1);
