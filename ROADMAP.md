@@ -42,6 +42,6 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
 * [x] Traduire les 9 fichiers de `locales/en/*.json` en anglais en suivant `TRANSLATION_GUIDE.md` (conserver le ton parodique).
 
 
-* [ ] **Étape 9 : Préparation & Éléments de la Page itch.io**
+* [x] **Étape 9 : Préparation & Éléments de la Page itch.io**
 * Générer les visuels promotionnels requis par itch.io (jaquette 630×500, bannière, fond de page, captures d'écran et GIFs de gameplay). Les visuels doivent être impérativement en accord total avec l'esthétique du reste du jeu.
 * Rédiger la présentation bilingue (FR/EN) de la page (pitch, fonctionnalités clés, tags, crédits) et préparer l'archive web prête à être hébergée.

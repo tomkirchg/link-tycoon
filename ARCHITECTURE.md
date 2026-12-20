@@ -82,3 +82,9 @@ Jeu Tycoon HTML5 Canvas 2D + ES6 Modules natifs (zéro dépendance, zéro bundle
 - `src/data/synergies.js` : Matrice cachée Sujet × Style × Curseurs, bonus d'accroches et 4 jurés localisés. Exports : `TOPIC_SYNERGY`, `HOOK_STYLE_BONUS`, `JUDGES`.
 - `src/data/shopItems.js` : 8 équipements et 8 spécialistes recrutables avec salaires, crédibilité et textes dynamiques `i18n.js`. Exports : `UPGRADES`, `TEAM_MEMBERS`.
 - `src/data/events.js` : 8 Patchs Algo, 16 événements aléatoires bornés et 5 suites différées adossés à `locales/*/events.json`. Exports : `ALGO_PATCHES`, `getTrendLabel`, `getAlgoPatch`, `pickWeeklyTrend`, `pickAlgoPatch`, `resolveFollowUp`, `RANDOM_EVENTS`.
+
+## Distribution & Kit itch.io
+
+- `game-release.zip` : Archive web prête à déployer sur itch.io (`index.html` à la racine, styles, `src/`, `assets/`, `locales/`, sans aucun fichier de développement ni `itchio/`).
+- `itchio/` : Kit promotionnel cohérent avec la direction artistique du jeu : jaquette (`cover_630x500.png`), bannière (`banner_960x360.png`), fond de page (`background_1920x1080.jpg`), 5 captures 1280×720 (`screenshots/`), 2 GIFs de gameplay optimisés < 2 Mo (`gifs/`) et fiche bilingue FR/EN prête à publier (`PAGE_ITCHIO.md`).
+
