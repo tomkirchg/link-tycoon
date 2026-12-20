@@ -1,64 +1,64 @@
 {
   "effectParts": {
-    "followersGain": "+{val} ab.",
-    "followersLoss": "-{val} ab.",
+    "followersGain": "+{val} fol.",
+    "followersLoss": "-{val} fol.",
     "cashGain": "+{val} €",
     "cashLoss": "-{val} €",
-    "credDelta": "{sign}{val} créd."
+    "credDelta": "{sign}{val} cred."
   },
   "patches": {
     "video_boom": {
-      "name": "Patch v4.2 · Boom Vidéo",
+      "name": "Patch v4.2 · Video Boom",
       "buffText": "Story/Humble +7 score",
       "nerfText": "Listicle -7 score",
       "noteBuff": "Patch +7",
       "noteNerf": "Patch -7"
     },
     "ai_crackdown": {
-      "name": "Patch v4.3 · Chasse à l’IA",
-      "buffText": "Story/Émotion≥60 +8",
-      "nerfText": "Style IA -12 score",
-      "noteBuff": "Humain +8",
-      "noteNerf": "Chasse IA -12"
+      "name": "Patch v4.3 · AI Hunt",
+      "buffText": "Story/Emotion≥60 +8",
+      "nerfText": "AI Style -12 score",
+      "noteBuff": "Human +8",
+      "noteNerf": "AI Hunt -12"
     },
     "clash_boost": {
-      "name": "Patch v4.4 · Prime Clash",
-      "buffText": "Provoc +8 & ×1.25 portée",
+      "name": "Patch v4.4 · Clash Bonus",
+      "buffText": "Hot Take +8 & ×1.25 reach",
       "nerfText": "Corpo -7 score",
-      "noteBuff": "Prime Clash +8",
+      "noteBuff": "Clash +8",
       "noteNerf": "Corpo -7"
     },
     "b2b_serious": {
-      "name": "Patch v4.5 · Retour B2B",
+      "name": "Patch v4.5 · B2B Serious",
       "buffText": "Corpo/Listicle +7",
-      "nerfText": "Égo≥70 -10 score",
+      "nerfText": "Ego≥70 -10 score",
       "noteBuff": "B2B +7",
-      "noteNerf": "Égo -10"
+      "noteNerf": "Ego -10"
     },
     "emoji_flood": {
-      "name": "Patch v4.6 · Émoji-Mania",
+      "name": "Patch v4.6 · Emoji Mania",
       "buffText": "Emojis≥65 +7 score",
       "nerfText": "Emojis≤30 -6 score",
       "noteBuff": "Emojis +7",
-      "noteNerf": "Sec -6"
+      "noteNerf": "Dry -6"
     },
     "authenticity": {
-      "name": "Patch v4.7 · Ère Authentique",
-      "buffText": "Égo≤40 +8 & +4 créd.",
+      "name": "Patch v4.7 · Real Era",
+      "buffText": "Ego≤40 +8 & +4 cred.",
       "nerfText": "Humble-Brag -7 score",
-      "noteBuff": "Authentique +8",
+      "noteBuff": "Authentic +8",
       "noteNerf": "Humble -7"
     },
     "longform_love": {
-      "name": "Patch v4.8 · Gloire Threads",
-      "buffText": "Thread +9 & ×1.2 portée",
+      "name": "Patch v4.8 · Thread Glory",
+      "buffText": "Thread +9 & ×1.2 reach",
       "nerfText": "Hot Take -6 score",
       "noteBuff": "Thread +9",
       "noteNerf": "Hot Take -6"
     },
     "hype_frenzy": {
-      "name": "Patch v4.9 · Micro-Attention",
-      "buffText": "Hot Take +9 & ×1.25 portée",
+      "name": "Patch v4.9 · Short Attention",
+      "buffText": "Hot Take +9 & ×1.25 reach",
       "nerfText": "Buzzwords≥70 -8",
       "noteBuff": "Hot Take +9",
       "noteNerf": "Jargon -8"
@@ -66,249 +66,249 @@
   },
   "followUps": {
     "socks_scandal": {
-      "msg": "🧦 Scandale ! Les Chaussettes IA ont pris feu en live"
+      "msg": "🧦 Scandal! The AI Socks caught fire on a livestream"
     },
     "fake_friend_call": {
-      "msg": "💎 Le milliardaire a démenti publiquement… mais ça buzze !",
-      "modLabel": "Drama Milliardaire"
+      "msg": "💎 The billionaire publicly denied knowing you… instant buzz!",
+      "modLabel": "Billionaire Drama"
     },
     "ghost_expose": {
-      "msg": "🕵️ Un ex-stagiaire fuite tes prompts IA sur X"
+      "msg": "🕵️ An ex-intern leaked your AI prompts on X"
     },
     "tax_audit": {
-      "msg": "🏛️ Contrôle fiscal Dubaï réglé ! Dossier blanchi"
+      "msg": "🏛️ Dubai tax audit resolved! File cleared"
     },
     "tedx_viral": {
-      "msg": "🎤 Ton replay TEDx Parking explose sur CorpoNet !"
+      "msg": "🎤 Your Parking Lot TEDx replay is blowing up on CorpoNet!"
     }
   },
   "events": {
     "bad_buzz": {
-      "title": "🔥 Alerte Bad Buzz !",
-      "text": "Un internaute ressort un vieux post où tu aimais les vacances.",
+      "title": "🔥 Bad Buzz Alert!",
+      "text": "Someone dug up an old post where you praised taking vacations.",
       "choices": [
         {
-          "label": "😭 Selfie d’excuses (-15 ⚡, +ab., -4 créd.)",
-          "msg": "Mea culpa viral !"
+          "label": "😭 Apology Selfie (-15 ⚡, +fol., -4 cred.)",
+          "msg": "Viral mea culpa!"
         },
         {
-          "label": "🧱 Bloquer calmement (+15 ⚡, +4 créd.)",
-          "msg": "Sérénité retrouvée"
+          "label": "🧱 Mute Calmly (+15 ⚡, +4 cred.)",
+          "msg": "Inner peace restored"
         }
       ]
     },
     "podcast_inv": {
-      "title": "🎙️ Podcast « 4h du Mat »",
-      "text": "Un hôte en col roulé noir t’invite 2h pour parler Excel.",
+      "title": "🎙️ “4 AM Club” Podcast",
+      "text": "A host in a black turtleneck invites you for 2 hours on Excel.",
       "choices": [
         {
-          "label": "🎤 Y aller gratis (-20 ⚡, +ab., +4 créd.)",
-          "msg": "Passage culte !"
+          "label": "🎤 Go for Free (-20 ⚡, +fol., +4 cred.)",
+          "msg": "Instant cult clip!"
         },
         {
-          "label": "💶 Facturer VIP (+Cash €, -2 créd.)",
-          "msg": "Cachet encaissé"
+          "label": "💶 Charge VIP Fee (+Cash €, -2 cred.)",
+          "msg": "Appearance fee banked"
         }
       ]
     },
     "sponsor_socks": {
-      "title": "🧦 Sponsor Chaussettes IA",
-      "text": "Une startup Web3 offre un gros chèque pour ses chaussettes.",
+      "title": "🧦 AI Socks Sponsor",
+      "text": "A Web3 startup offers a fat check to hype their smart socks.",
       "choices": [
         {
-          "label": "🤑 Accepter (+Gros cash €, -7 créd., risque)",
-          "msg": "Chèque signé !"
+          "label": "🤑 Accept (+Big cash €, -7 cred., risk)",
+          "msg": "Check signed!"
         },
         {
-          "label": "😇 Refuser publiquement (+ab., +8 créd.)",
-          "msg": "Intégrité saluée"
+          "label": "😇 Decline Publicly (+fol., +8 cred.)",
+          "msg": "Integrity applauded"
         }
       ]
     },
     "billionaire_like": {
-      "title": "💎 Like d’un Milliardaire",
-      "text": "Un méga-PDG a glissé son pouce sur ton post à 3h du mat.",
+      "title": "💎 Billionaire Like",
+      "text": "A mega-CEO fat-fingered a like on your post at 3 AM.",
       "choices": [
         {
-          "label": "📸 Thread « notre amitié » (+ab., -5 créd., suite)",
-          "msg": "Réseau bluffé !"
+          "label": "📸 “Our Friendship” Thread (+fol., -5 cred., follow-up)",
+          "msg": "Network stunned!"
         },
         {
-          "label": "📩 Envoyer pitch deck (+Cash €)",
-          "msg": "Audit payé par son assistant"
+          "label": "📩 Send Pitch Deck (+Cash €)",
+          "msg": "Audit paid by his assistant"
         }
       ]
     },
     "burnout_alert": {
-      "title": "🪫 Alerte Burn-Out Algo",
-      "text": "Tu vois des 🚀 les yeux fermés. Ton médecin s’inquiète.",
+      "title": "🪫 Algo Burnout Alert",
+      "text": "You see 🚀 emojis when you blink. Your doctor is worried.",
       "choices": [
         {
-          "label": "🌴 Détox Bali (-12% €, 100% ⚡, +5 créd.)",
-          "msg": "Rechargé à bloc"
+          "label": "🌴 Bali Detox (-12% €, 100% ⚡, +5 cred.)",
+          "msg": "Fully recharged"
         },
         {
-          "label": "🔥 Post « Le burn-out m’a scale » (-5 créd., boost post)",
-          "msg": "Prochain post dopé !",
-          "modLabel": "Drama Burn-Out"
+          "label": "🔥 Post “Burnout Scaled Me” (-5 cred., post boost)",
+          "msg": "Next post juiced!",
+          "modLabel": "Burnout Drama"
         }
       ]
     },
     "tedx_parking": {
-      "title": "🎤 Invitation TEDx Parking",
-      "text": "Un TEDx sur un parking Carrefour te veut en keynote.",
+      "title": "🎤 Parking Lot TEDx Invite",
+      "text": "A TEDx in a Walmart parking lot wants you as keynote.",
       "choices": [
         {
-          "label": "🎙️ Accepter (-20 ⚡, +6 créd., suite virale)",
-          "msg": "Standing ovation !"
+          "label": "🎙️ Accept (-20 ⚡, +6 cred., viral follow-up)",
+          "msg": "Standing ovation!"
         },
         {
-          "label": "💼 Vendre des places VIP (+Cash €)",
-          "msg": "Billetterie pleine"
+          "label": "💼 Sell VIP Seats (+Cash €)",
+          "msg": "Sold out"
         }
       ]
     },
     "ai_leak": {
-      "title": "🤖 Fuite de tes Prompts",
-      "text": "Un rival menace de révéler ton dossier « Prompts Larmes ».",
+      "title": "🤖 Prompt Folder Leak",
+      "text": "A rival threatens to leak your “Cry-Post Prompts” folder.",
       "choices": [
         {
-          "label": "🤫 Payer son silence (-10% €, +2 créd.)",
-          "msg": "Affaire étouffée"
+          "label": "🤫 Pay Hush Money (-10% €, +2 cred.)",
+          "msg": "Swept under the rug"
         },
         {
-          "label": "😈 Assumer 100% IA (+ab., -5 créd., suite)",
-          "msg": "Assumé avec culot"
+          "label": "😈 Own It 100% AI (+fol., -5 cred., follow-up)",
+          "msg": "Owned with audacity"
         }
       ]
     },
     "algo_insider": {
-      "title": "🕵️ Fuite d’un Ingénieur Algo",
-      "text": "Un ex-dev CorpoNet te glisse un tuyau contre un café.",
+      "title": "🕵️ Algo Engineer Tip",
+      "text": "An ex-CorpoNet dev slips you a secret over a latte.",
       "choices": [
         {
-          "label": "☕ Écouter le secret (-10 ⚡, +10 score prochain post)",
-          "msg": "Prochain post +10 score !",
-          "modLabel": "Tuyau Algo"
+          "label": "☕ Listen Closely (-10 ⚡, +10 score next post)",
+          "msg": "Next post +10 score!",
+          "modLabel": "Algo Tip"
         },
         {
-          "label": "📢 Publier le scoop (+ab., +5 créd.)",
-          "msg": "Scoop ultra-partagé"
+          "label": "📢 Publish the Scoop (+fol., +5 cred.)",
+          "msg": "Scoop went mega-viral"
         }
       ]
     },
     "hr_award": {
-      "title": "🏆 Trophée Top Voice",
-      "text": "Un magazine B2B vend un badge « Top Voice Doré ».",
+      "title": "🏆 Top Voice Trophy",
+      "text": "A B2B magazine is selling a “Golden Top Voice” badge.",
       "choices": [
         {
-          "label": "💳 Acheter le badge (-10% €, +9 créd.)",
-          "msg": "Badge brillant affiché !"
+          "label": "💳 Buy the Badge (-10% €, +9 cred.)",
+          "msg": "Shiny badge unlocked!"
         },
         {
-          "label": "🔥 Dénoncer l’arnaque (+ab., +6 créd.)",
-          "msg": "Post vérité applaudi"
+          "label": "🔥 Expose the Scam (+fol., +6 cred.)",
+          "msg": "Truth post cheered"
         }
       ]
     },
     "coffee_truck": {
-      "title": "☕ Grève du Café",
-      "text": "Pénurie mondiale d’arabica dans ton quartier d’affaires.",
+      "title": "☕ Coffee Strike",
+      "text": "Global arabica shortage across the financial district.",
       "choices": [
         {
-          "label": "🍵 Passer au Matcha bio (+25 ⚡, +3 créd.)",
-          "msg": "Énergie zen"
+          "label": "🍵 Switch to Organic Matcha (+25 ⚡, +3 cred.)",
+          "msg": "Zen energy"
         },
         {
-          "label": "🤬 Rant contre les pauses (-10 ⚡, +30% portée post)",
-          "msg": "Prochain post boosté",
-          "modLabel": "Rant Café"
+          "label": "🤬 Rant Against Breaks (-10 ⚡, +30% post reach)",
+          "msg": "Next post boosted",
+          "modLabel": "Coffee Rant"
         }
       ]
     },
     "dubai_tax": {
-      "title": "🌴 Conseil Fiscal Dubaï",
-      "text": "Un influenceur te propose une holding « 100% légale ».",
+      "title": "🌴 Dubai Tax Advice",
+      "text": "An influencer pitches you a “100% legal” holding company.",
       "choices": [
         {
-          "label": "🤑 Signer (+Gros cash €, -6 créd., ⚠️ Risque fiscal)",
-          "msg": "Trésorerie gonflée !"
+          "label": "🤑 Sign It (+Big cash €, -6 cred., ⚠️ Tax risk)",
+          "msg": "Treasury pumped!"
         },
         {
-          "label": "🇫🇷 Payer tes impôts (+8 créd.)",
-          "msg": "Citoyen modèle"
+          "label": "🏛️ Pay Your Taxes (+8 cred.)",
+          "msg": "Model citizen"
         }
       ]
     },
     "intern_tiktok": {
-      "title": "📱 Stagiaire Viral",
-      "text": "Ton stagiaire t’a filmé en train de répéter un sourire.",
+      "title": "📱 Viral Intern Clip",
+      "text": "Your intern filmed you rehearsing a candid smile.",
       "choices": [
         {
-          "label": "😂 Reposter avec autodérision (+ab., +6 créd.)",
-          "msg": "Capital sympathie max !"
+          "label": "😂 Repost & Laugh It Off (+fol., +6 cred.)",
+          "msg": "Peak relatability!"
         },
         {
-          "label": "⚖️ Envoyer un NDA (+10 ⚡, -5 créd.)",
-          "msg": "Vidéo retirée"
+          "label": "⚖️ Send an NDA (+10 ⚡, -5 cred.)",
+          "msg": "Video taken down"
         }
       ]
     },
     "vc_dinner": {
-      "title": "🍷 Dîner Investisseurs",
-      "text": "Des VC parlent « synergies disruptives » autour d’un bordeaux.",
+      "title": "🍷 VC Dinner",
+      "text": "VCs toss around “disruptive synergies” over Cabernet.",
       "choices": [
         {
-          "label": "🤝 Networker à fond (-15 ⚡, +Cash € & +5 créd.)",
-          "msg": "Deals noués !"
+          "label": "🤝 Network Hard (-15 ⚡, +Cash € & +5 cred.)",
+          "msg": "Deals closed!"
         },
         {
-          "label": "✍️ Prendre des notes (+8 score & +25% cash post)",
-          "msg": "Inspiration dorée",
-          "modLabel": "Notes VC"
+          "label": "✍️ Take Notes (+8 score & +25% post cash)",
+          "msg": "Golden inspiration",
+          "modLabel": "VC Notes"
         }
       ]
     },
     "troll_army": {
-      "title": "🧌 Raid de Trolls",
-      "text": "Un forum moque tes sauts de ligne toutes les 3 mots.",
+      "title": "🧌 Troll Raid",
+      "text": "A forum is mocking your line breaks every 3 words.",
       "choices": [
         {
-          "label": "🔥 Répondre en provoc (+ab., -5 créd.)",
-          "msg": "Engagement record !"
+          "label": "🔥 Clap Back (+fol., -5 cred.)",
+          "msg": "Record engagement!"
         },
         {
-          "label": "🧘 Ignorer dignement (+6 créd., +15 ⚡)",
-          "msg": "Zéro drama"
+          "label": "🧘 Ignore with Grace (+6 cred., +15 ⚡)",
+          "msg": "Zero drama"
         }
       ]
     },
     "book_deal": {
-      "title": "📚 Offre de Livre B2B",
-      "text": "Un éditeur veut ton autobiographie en 90 pages gros caractères.",
+      "title": "📚 B2B Book Deal",
+      "text": "A publisher wants your memoir in 90 large-print pages.",
       "choices": [
         {
-          "label": "✍️ Signer l’avance (+Cash €, -15 ⚡, +5 créd.)",
-          "msg": "Best-seller gare SNCF !"
+          "label": "✍️ Sign the Advance (+Cash €, -15 ⚡, +5 cred.)",
+          "msg": "Airport bookstore bestseller!"
         },
         {
-          "label": "📄 Transformer en PDF viral (+40% cash prochain post)",
-          "msg": "Prochain post ultra-rentable",
-          "modLabel": "Tunnel PDF"
+          "label": "📄 Turn into Viral PDF (+40% cash next post)",
+          "msg": "Next post ultra-profitable",
+          "modLabel": "PDF Funnel"
         }
       ]
     },
     "media_interview": {
-      "title": "📺 Plateau TV Matinal",
-      "text": "Une chaîne info t’invite 3 minutes sur « Les jeunes ne veulent plus bosser ».",
+      "title": "📺 Morning TV Spot",
+      "text": "A news channel invites you for 3 min on “Kids don't wanna work”.",
       "choices": [
         {
-          "label": "🔥 Phrase choc en direct (+ab., -6 créd.)",
-          "msg": "Extrait partout !"
+          "label": "🔥 Drop a Hot Take (+fol., -6 cred.)",
+          "msg": "Clipped everywhere!"
         },
         {
-          "label": "🎓 Nuancer intelligemment (+9 créd., +ab.)",
-          "msg": "Respect unanime"
+          "label": "🎓 Give a Nuanced Take (+9 cred., +fol.)",
+          "msg": "Universal respect"
         }
       ]
     }

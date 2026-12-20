@@ -37,9 +37,9 @@ Objectif : Créer un jeu de gestion Tycoon satirique (~1h de boucle de gameplay)
 * Renforcer l'immersion visuelle en unifiant la palette de couleurs, la typographie et les transitions entre le HUD, le fil **CorpoNet** et la scène animée.
 
 
-* [ ] **Étape 8 : Traduction Anglaise & Sélecteur de Langue (FR / EN)** *(Système i18n, sélecteur FR/EN & `TRANSLATION_GUIDE.md` prêts — reste à traduire `locales/en/*.json`)*
+* [x] **Étape 8 : Traduction Anglaise & Sélecteur de Langue (FR / EN)** *(Système i18n, sélecteur FR/EN & `locales/en/*.json` traduits)*
 * [x] Externaliser les textes dans un système i18n (`src/i18n.js`, `locales/fr/*.json`, `locales/en/*.json`) et ajouter un sélecteur de langue FR / EN immédiatement accessible dans le HUD et le menu, avec mise à jour dynamique sans rechargement et mémorisation dans `localStorage`.
-* [ ] Traduire les 9 fichiers de `locales/en/*.json` en anglais en suivant `TRANSLATION_GUIDE.md` (conserver le ton parodique).
+* [x] Traduire les 9 fichiers de `locales/en/*.json` en anglais en suivant `TRANSLATION_GUIDE.md` (conserver le ton parodique).
 
 
 * [ ] **Étape 9 : Préparation & Éléments de la Page itch.io**
